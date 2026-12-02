@@ -37,7 +37,8 @@ const TypeOption =
     COMPARE: 5
 };
 
-const _stateActions = new Set(['show', 'hide', 'enable', 'disable', 'required', 'optional']);
+const _stateActions = new Set(['show', 'hide', 'enable', 'disable']), // the key is only submitted when shown and enabled
+    _requiredActions = new Set(['required', 'optional']); // the key is submitted either way
 
 const _integerPattern = /^\s*[+-]?\d+\s*$/,
     _floatPattern = /^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/,
@@ -45,8 +46,9 @@ const _integerPattern = /^\s*[+-]?\d+\s*$/,
 
 /**
  * Validates the submitted form values against the form definition.
- * Fields that no rule can show, hide, enable, disable or make required/optional are validated by their definition, submitted or not. Fields a rule can change are only validated when submitted.
- * Pass valuesJson as received, without re-serializing it with options that drop nulls or rename keys!
+ * Fields that a rule can show, hide, enable or disable are only validated when they're in the values. All other fields are always validated.
+ * Fields that a rule can make required or optional are not checked for required. If such a field must never be empty, check it in your own code.
+ * Pass valuesJson as received: dropping null values or renaming keys breaks these checks.
  * @param {string} definitionJson The form definition JSON.
  * @param {string} valuesJson The submitted form values JSON. Fields are stored by name or binding key. A repeatable field set is stored as an object key, where the key is the field set id and the value is the array of repeated values.
  * @param {function(object): boolean} [isActive] An extra check whether a field is validated (default: all fields).
@@ -76,6 +78,7 @@ function validate(definitionJson, valuesJson, isActive)
         throw new Error('The form values must be an object.');
 
     const conditionalIds = new Set(),
+        requiredByRuleIds = new Set(), // fields and field sets a rule can make required or optional
         parents = new Map(); // node -> parent node, plain objects don't know their parent
 
     if (!isActive)
@@ -84,7 +87,7 @@ function validate(definitionJson, valuesJson, isActive)
     for (const node of rootSets)
     {
         mapParents(node, null, parents);
-        collectConditionalIds(node, conditionalIds);
+        collectConditionalIds(node, conditionalIds, requiredByRuleIds);
         collectFields(node, null, values, values, '', entries, errors);
     }
 
@@ -99,7 +102,8 @@ function validate(definitionJson, valuesJson, isActive)
 
         const compareFieldId = str(get(entry.field, 'validationSettings'), 'compareFieldId'),
             compareEntry = (compareFieldId !== null) ? findCompareEntry(entry, entries, compareFieldId) : null,
-            failedRules = validateField(entry, compareEntry);
+            checkRequired = !isConditional(entry.field, requiredByRuleIds, parents), // the values can't tell whether a rule made it required or optional
+            failedRules = validateField(entry, compareEntry, checkRequired);
 
         if (failedRules.length > 0)
             errors[entry.path] = failedRules;
@@ -139,15 +143,21 @@ function collectFields(node, parent, root, scope, prefix, entries, errors)
 
         for (let index = 0; index < count; index++)
         {
-            const item = (index < items.length) ? items[index] : null;
+            const item = (index < items.length) ? items[index] : null,
+                itemPrefix = id + '[' + index + '].';
 
             for (const field of children(node, 'fields'))
-                collectFields(field, node, root, item, id + '[' + index + '].', entries, errors);
+                collectFields(field, node, root, item, itemPrefix, entries, errors);
 
-            if (index === 0)
+            for (const set of children(node, 'fieldSets'))
             {
-                for (const set of children(node, 'fieldSets'))
-                    collectFields(set, node, root, root, '', entries, errors);
+                if (bool(set, 'repeatable')) // a nested repeatable set stores its own items from the root, so it's collected once
+                {
+                    if (index === 0)
+                        collectFields(set, node, root, root, '', entries, errors);
+                }
+                else // the fields of a layout field set are stored in this repeat item, like the DataBinder does
+                    collectFields(set, node, root, item, itemPrefix, entries, errors);
             }
         }
 
@@ -155,10 +165,10 @@ function collectFields(node, parent, root, scope, prefix, entries, errors)
     }
 
     for (const child of children(node, 'fieldSets').concat(children(node, 'fields')))
-        collectFields(child, node, root, root, '', entries, errors);
+        collectFields(child, node, root, scope, prefix, entries, errors);
 }
 
-function validateField(entry, compareEntry)
+function validateField(entry, compareEntry, checkRequired)
 {
     const field = entry.field,
         settings = get(field, 'validationSettings'),
@@ -168,7 +178,7 @@ function validateField(entry, compareEntry)
 
     if (text === null || text === '')
     {
-        if (bool(field, 'required'))
+        if (checkRequired && bool(field, 'required'))
             failed.push(TypeOption.REQUIRED);
 
         return failed;
@@ -298,19 +308,24 @@ function mapParents(node, parent, parents)
         mapParents(child, node, parents);
 }
 
-function collectConditionalIds(node, ids)
+function collectConditionalIds(node, ids, requiredByRuleIds)
 {
     for (const ruleCase of children(node, 'ruleCases'))
     {
         for (const action of children(ruleCase, 'actions'))
         {
-            if (_stateActions.has(str(action, 'runtimeActionId')))
-                ids.add(str(action, 'targetFieldSetId') ?? str(node, 'id')); // the action targets the field itself or a field set
+            const actionId = str(action, 'runtimeActionId'),
+                targetId = str(action, 'targetFieldSetId') ?? str(node, 'id'); // the action targets the field itself or a field set
+
+            if (_stateActions.has(actionId))
+                ids.add(targetId);
+            else if (_requiredActions.has(actionId))
+                requiredByRuleIds.add(targetId);
         }
     }
 
     for (const child of children(node, 'fieldSets').concat(children(node, 'fields')))
-        collectConditionalIds(child, ids);
+        collectConditionalIds(child, ids, requiredByRuleIds);
 }
 
 function collectSkippableSections(rootSets, ids)
