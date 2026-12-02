@@ -1,7 +1,7 @@
 /**
  * Server-side validation of submitted Form values.
- * Checks the values a client posts against the Form definition, using the same rules the Form component applies in the browser,
- * so a request that bypasses the client validation is still rejected.
+ * Checks the values a client posts against the Form definition: required fields, data types, lengths, ranges, patterns and options.
+ * Fields that depend on rules are checked as far as the submitted values allow; see validate for the details. 
  * @namespace FormValidator
  * @memberof componyx.ui
  */
