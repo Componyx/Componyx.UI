@@ -21,9 +21,11 @@ namespace Componyx.UI
         /// <param name="valuesJson">The submitted form values JSON. Fields are stored by name or binding key. A repeatable field set is stored as an object key, where the key is the field set id and the value is the array of repeated values.</param>
         /// <param name="isActive">An extra check whether a field (JSON node) is validated (default: all fields).</param>
         /// <returns>The validation result with the failed rule types per value path.</returns>
-        /// <remarks>Fields that no rule can show, hide, enable or disable are validated by their definition, submitted or not. Fields a rule can change are only validated when submitted.
-        /// Fields a rule can make required or optional are not checked for required, because the submitted values can't tell which state they had. Check fields that must never be empty in your own code.
-        /// Pass valuesJson as received, without re-serializing it with options that drop nulls or rename keys!</remarks>
+        /// <remarks>
+        /// Fields that a rule can show, hide, enable or disable are only validated when they're in the values. All other fields are always validated.
+        /// Fields that a rule can make required or optional are not checked for required. If such a field must never be empty, check it in your own code.
+        /// Pass valuesJson as received: dropping null values or renaming keys breaks these checks!
+        /// </remarks>
         public static FormValidationResult Validate(string definitionJson, string valuesJson, Func<JsonNode, bool> isActive = null)
         {
             JsonArray rootSets = JsonNode.Parse(definitionJson).AsArray(); // the root sections or field sets; throws when the definition is not an array
