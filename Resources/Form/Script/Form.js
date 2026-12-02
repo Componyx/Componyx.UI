@@ -3242,15 +3242,16 @@
                 this.#setSectionDisplay(current, false);
 
             this.#setSectionDisplay(section, true);
-            this.initRules(section.fieldSets);
+            this.initRules(section.fieldSets, this.constructor.RuleCaseTriggerOption.SHOW_SECTION);
         }
 
         /**
         * Initializes conditional and validation rules. Also updates form navigation button states and moves focus to first form field.
         * Is called automatically after the form is loaded or when a section is shown.
         * @param {componyx.UI.Form.FieldSet[]} fieldSets - The fieldSets for which the rules will be initialized.
+        * @param {componyx.UI.Form.RuleCaseTriggerOption} [caseTrigger] The trigger causing this evaluation (e.g., INIT, SHOW_SECTION, SUBMIT).
         */
-        initRules(fieldSets = this.fieldSets)
+        initRules(fieldSets = this.fieldSets, caseTrigger)
         {
             let hasRules = false;
 
@@ -3268,7 +3269,7 @@
             if (hasRules)
                 this.validationManager.validator.validate(this, true);
 
-            this.ruleEngine.initRules();
+            this.ruleEngine.initRules(caseTrigger);
 
             if (this.isViewMode())
                 this.submitButton?.hide();

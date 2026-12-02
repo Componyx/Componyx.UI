@@ -2918,8 +2918,9 @@ declare namespace componyx
              * <p>Initializes conditional and validation rules. Also updates form navigation button states and moves focus to first form field.
              * Is called automatically after the form is loaded or when a section is shown.</p>
              * @param fieldSets - <p>The fieldSets for which the rules will be initialized.</p>
+             * @param caseTrigger - The trigger causing this evaluation (e.g., INIT, SHOW_SECTION, SUBMIT).
              */
-            initRules(fieldSets: componyx.UI.Form.FieldSet[]): void;
+            initRules(fieldSets: componyx.UI.Form.FieldSet[], caseTrigger: componyx.UI.Form.RuleCaseTriggerOption?): void;
             /**
              * <p>Adds a new Section as root item into the fieldSets data.
              * Optionally, existing fieldSets can be wrapped inside this new section.</p>

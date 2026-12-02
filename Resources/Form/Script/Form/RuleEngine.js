@@ -131,13 +131,15 @@ componyx.UI.form_modules.RuleEngine = class RuleEngine
      * Evaluates all rules for all fields/fieldsets and executes actions for matching rule cases.
      * @param {componyx.UI.Form.RuleCaseTriggerOption} caseTrigger The trigger causing this evaluation (e.g., INIT, SHOW_SECTION, SUBMIT).
      */
-    initRules(trigger = this.TriggerOption.INIT)
+    async initRules(trigger = this.TriggerOption.INIT)
     {
         if (!this.#dependencyMap)
             this.#buildDependencyMap();
 
         this.#hiddenFieldCache = {};
-        this.form.getFields().forEach(field => this.#applyRulesChain(field, trigger));
+
+        for (const field of this.form.getFields())
+            await this.#applyRulesChain(field, trigger);
     }
 
     /**

@@ -21,7 +21,8 @@ namespace Componyx.UI
         /// <param name="valuesJson">The submitted form values JSON. Fields are stored by name or binding key. A repeatable field set is stored as an object key, where the key is the field set id and the value is the array of repeated values.</param>
         /// <param name="isActive">An extra check whether a field (JSON node) is validated (default: all fields).</param>
         /// <returns>The validation result with the failed rule types per value path.</returns>
-        /// <remarks>Fields that no rule can show, hide, enable, disable or make required/optional are validated by their definition, submitted or not. Fields a rule can change are only validated when submitted.
+        /// <remarks>Fields that no rule can show, hide, enable or disable are validated by their definition, submitted or not. Fields a rule can change are only validated when submitted.
+        /// Fields a rule can make required or optional are not checked for required, because the submitted values can't tell which state they had. Check fields that must never be empty in your own code.
         /// Pass valuesJson as received, without re-serializing it with options that drop nulls or rename keys!</remarks>
         public static FormValidationResult Validate(string definitionJson, string valuesJson, Func<JsonNode, bool> isActive = null)
         {
@@ -31,13 +32,14 @@ namespace Componyx.UI
             var errors = new Dictionary<string, List<int>>();
 
             var conditionalIds = new HashSet<string>();
+            var requiredByRuleIds = new HashSet<string>(); // fields and field sets a rule can make required or optional
 
             if (isActive == null)
                 isActive = field => true;
 
             foreach (JsonNode node in rootSets)
             {
-                CollectConditionalIds(node, conditionalIds);
+                CollectConditionalIds(node, conditionalIds, requiredByRuleIds);
                 CollectFields(node, null, values, values, string.Empty, entries, errors);
             }
 
@@ -52,7 +54,8 @@ namespace Componyx.UI
 
                 string compareFieldId = Str(entry.Field["validationSettings"], "compareFieldId");
                 Entry compareEntry = (compareFieldId != null) ? FindCompareEntry(entry, entries, compareFieldId) : null;
-                List<int> failedRules = ValidateField(entry, compareEntry);
+                bool checkRequired = !IsConditional(entry.Field, requiredByRuleIds); // the values can't tell whether a rule made it required or optional
+                List<int> failedRules = ValidateField(entry, compareEntry, checkRequired);
 
                 if (failedRules.Count > 0)
                     errors[entry.Path] = failedRules;
@@ -96,14 +99,20 @@ namespace Componyx.UI
                 for (int index = 0; index < count; index++)
                 {
                     JsonNode item = (index < items.Count) ? items[index] : null;
+                    string itemPrefix = id + "[" + index + "].";
 
                     foreach (JsonNode field in Children(node, "fields"))
-                        CollectFields(field, node, root, item, id + "[" + index + "].", entries, errors);
+                        CollectFields(field, node, root, item, itemPrefix, entries, errors);
 
-                    if (index == 0)
+                    foreach (JsonNode set in Children(node, "fieldSets"))
                     {
-                        foreach (JsonNode set in Children(node, "fieldSets"))
-                            CollectFields(set, node, root, root, string.Empty, entries, errors);
+                        if (Bool(set, "repeatable")) // a nested repeatable set stores its own items from the root, so it's collected once
+                        {
+                            if (index == 0)
+                                CollectFields(set, node, root, root, string.Empty, entries, errors);
+                        }
+                        else // the fields of a layout field set are stored in this repeat item, like the DataBinder does
+                            CollectFields(set, node, root, item, itemPrefix, entries, errors);
                     }
                 }
 
@@ -111,10 +120,10 @@ namespace Componyx.UI
             }
 
             foreach (JsonNode child in Children(node, "fieldSets").Concat(Children(node, "fields")))
-                CollectFields(child, node, root, root, string.Empty, entries, errors);
+                CollectFields(child, node, root, scope, prefix, entries, errors);
         }
 
-        private static List<int> ValidateField(Entry entry, Entry compareEntry)
+        private static List<int> ValidateField(Entry entry, Entry compareEntry, bool checkRequired)
         {
             JsonNode field = entry.Field;
             JsonNode settings = field["validationSettings"];
@@ -124,7 +133,7 @@ namespace Componyx.UI
 
             if (entry.Value == null || (text != null && text.Length == 0))
             {
-                if (Bool(field, "required"))
+                if (checkRequired && Bool(field, "required"))
                     failed.Add(RuleRequired);
 
                 return failed;
@@ -268,19 +277,24 @@ namespace Componyx.UI
             return true;
         }
 
-        private static void CollectConditionalIds(JsonNode node, HashSet<string> ids)
+        private static void CollectConditionalIds(JsonNode node, HashSet<string> ids, HashSet<string> requiredByRuleIds)
         {
             foreach (JsonNode ruleCase in Children(node, "ruleCases"))
             {
                 foreach (JsonNode action in Children(ruleCase, "actions"))
                 {
-                    if (StateActions.Contains(Str(action, "runtimeActionId")))
-                        ids.Add(Str(action, "targetFieldSetId") ?? Str(node, "id")); // the action targets the field itself or a field set
+                    string actionId = Str(action, "runtimeActionId"),
+                        targetId = Str(action, "targetFieldSetId") ?? Str(node, "id"); // the action targets the field itself or a field set
+
+                    if (StateActions.Contains(actionId))
+                        ids.Add(targetId);
+                    else if (RequiredActions.Contains(actionId))
+                        requiredByRuleIds.Add(targetId);
                 }
             }
 
             foreach (JsonNode child in Children(node, "fieldSets").Concat(Children(node, "fields")))
-                CollectConditionalIds(child, ids);
+                CollectConditionalIds(child, ids, requiredByRuleIds);
         }
 
         private static void CollectSkippableSections(JsonArray rootSets, HashSet<string> ids)
@@ -462,7 +476,8 @@ namespace Componyx.UI
 
         private const int RuleRequired = 0, RuleDataType = 1, RuleLength = 2, RuleRange = 3, RuleRegEx = 4, RuleCompare = 5;
 
-        private static readonly HashSet<string> StateActions = new HashSet<string> { "show", "hide", "enable", "disable", "required", "optional" };
+        private static readonly HashSet<string> StateActions = new HashSet<string> { "show", "hide", "enable", "disable" }; // the key is only submitted when shown and enabled
+        private static readonly HashSet<string> RequiredActions = new HashSet<string> { "required", "optional" }; // the key is submitted either way
 
         private class Entry
         {
