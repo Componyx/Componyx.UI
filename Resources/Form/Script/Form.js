@@ -428,6 +428,7 @@
         dataObserver;
         #saveTimerId;
         #ruleLegendCommand;
+        #skippedSections = new Set();
 
         /**
          * Internal CSS class name constants.
@@ -2348,13 +2349,16 @@
         */
         getInactiveIds()
         {
-            const ids = { hidden: new Set(), disabled: new Set() };
+            const ids = { hidden: new Set(), disabled: new Set() },
+                currentSectionIndex = this.fieldSets.findIndex(s => s.visible);
 
             const collect = (items, parentHidden, parentDisabled) =>
             {
                 for (const item of items)
                 {
-                    const hidden = parentHidden || (item.type !== 'Section' && item.visible === false), // exclude sections from the hidden check, they are virtual pages so they can be hidden
+                    const isSection = (item.type === 'Section'),
+                        skipped = isSection && (this.#skippedSections.has(item.id) || (this.ended && this.fieldSets.indexOf(item) > currentSectionIndex)), // jumped over, or after the end of the form
+                        hidden = parentHidden || skipped || (!isSection && item.visible === false), // exclude sections from the hidden check, they are virtual pages so they can be hidden
                         disabled = parentDisabled || !!item.disabled;
 
                     if (hidden)
@@ -3239,8 +3243,15 @@
             const current = this.fieldSets.find(s => s.visible);
 
             if (current && current !== section)
-                this.#setSectionDisplay(current, false);
+            {
+                const from = this.fieldSets.indexOf(current) + 1,
+                    to = this.fieldSets.indexOf(section);
 
+                this.fieldSets.slice(from, to).forEach(s => this.#skippedSections.add(s.id)); // a jump forward skips the sections in between
+                this.#setSectionDisplay(current, false);
+            }
+
+            this.#skippedSections.delete(section.id);
             this.#setSectionDisplay(section, true);
             this.initRules(section.fieldSets, this.constructor.RuleCaseTriggerOption.SHOW_SECTION);
         }
@@ -5007,6 +5018,7 @@
             this.componentFactory = null;
             this.validationManager = null;
             this.ended = false;
+            this.#skippedSections = new Set();
         }
 
         #removeRepeatedFieldSets()
