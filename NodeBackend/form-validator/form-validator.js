@@ -1,12 +1,15 @@
 /**
  * Server-side validation of submitted Form values.
  * Checks the values a client posts against the Form definition: required fields, data types, lengths, ranges, patterns and options.
- * Fields that depend on rules are checked as far as the submitted values allow; see validate for the details. 
+ * The form's rules run with the submitted values, so only fields that were shown and enabled are checked.
  * @namespace FormValidator
  * @memberof componyx.ui
  */
 
-// Port of Componyx.UI.FormValidator (C#), without dependencies.
+// Port of Componyx.UI.FormValidator (C#).
+
+import { getNode, hasKey, isObject } from './form-values.js';
+import { RuleEvaluator } from './rule-evaluator.js';
 
 /**
 * Data type options, the subset of componyx.UI.Validator.DataTypeOption that is validated on the server.
@@ -37,17 +40,15 @@ const TypeOption =
     COMPARE: 5
 };
 
-const _stateActions = new Set(['show', 'hide', 'enable', 'disable']), // the key is only submitted when shown and enabled
-    _requiredActions = new Set(['required', 'optional']); // the key is submitted either way
-
 const _integerPattern = /^\s*[+-]?\d+\s*$/,
     _floatPattern = /^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/,
     _datePattern = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?)?$/; // yyyy-mm-dd, optionally with a time (no time zone)
 
 /**
  * Validates the submitted form values against the form definition.
- * Fields that a rule can show, hide, enable or disable are only validated when they're in the values. All other fields are always validated.
- * Fields that a rule can make required or optional are not checked for required. If such a field must never be empty, check it in your own code.
+ * The form's rules run with the submitted values, so a field is only validated when it was shown and enabled, and required follows the rules too.
+ * The server can't know a state when its action comes after an action that waits for a confirmation or a server call,
+ * or when rules of more than one field set it: then the submitted key decides whether the field was active, and required is not checked.
  * Pass valuesJson as received: dropping null values or renaming keys breaks these checks.
  * @param {string} definitionJson The form definition JSON.
  * @param {string} valuesJson The submitted form values JSON. Fields are stored by name or binding key. A repeatable field set is stored as an object key, where the key is the field set id and the value is the array of repeated values.
@@ -77,36 +78,34 @@ function validate(definitionJson, valuesJson, isActive)
     if (!isObject(values))
         throw new Error('The form values must be an object.');
 
-    const conditionalIds = new Set(),
-        requiredByRuleIds = new Set(), // fields and field sets a rule can make required or optional
-        parents = new Map(); // node -> parent node, plain objects don't know their parent
-
-    if (!isActive)
-        isActive = field => true;
+    const rules = new RuleEvaluator(rootSets, values);
 
     for (const node of rootSets)
-    {
-        mapParents(node, null, parents);
-        collectConditionalIds(node, conditionalIds, requiredByRuleIds);
-        collectFields(node, null, values, values, '', entries, errors);
-    }
-
-    collectSkippableSections(rootSets, conditionalIds); // a section that can be skipped counts like a field set a rule can hide
+        collectFields(node, null, values, values, '', entries);
 
     for (const entry of entries)
     {
-        const conditional = isConditional(entry.field, conditionalIds, parents);
+        const state = rules.getState(entry.field, entry.scope);
 
-        if (!isActive(entry.field) || (conditional ? !entry.present : !isActiveByDesign(entry.field, parents))) // a rule may have hidden or disabled it, so only its key tells
+        if ((isActive && !isActive(entry.field)) || !state.isActive(entry.present))
             continue;
 
-        const compareFieldId = str(get(entry.field, 'validationSettings'), 'compareFieldId'),
-            compareEntry = (compareFieldId !== null) ? findCompareEntry(entry, entries, compareFieldId) : null,
-            checkRequired = !isConditional(entry.field, requiredByRuleIds, parents), // the values can't tell whether a rule made it required or optional
-            failedRules = validateField(entry, compareEntry, checkRequired);
+        const compareFieldId = entry.field.validationSettings?.compareFieldId,
+            compareEntry = compareFieldId ? findCompareEntry(entry, entries, compareFieldId) : null,
+            failedRules = validateField(entry, compareEntry, state.required === true); // unknown: not checked
 
         if (failedRules.length > 0)
             errors[entry.path] = failedRules;
+    }
+
+    for (const fieldSet of getFieldSets(rootSets))
+    {
+        const items = getNode(values, fieldSet.id),
+            maxRepeats = fieldSet.maxRepeats || 0;
+
+        if (fieldSet.repeatable && maxRepeats > 0 && Array.isArray(items) && items.length > maxRepeats // the client prevents this, so only a tampered request gets here
+            && rules.getState(fieldSet, values).isActive(hasKey(values, fieldSet.id)))
+            errors[fieldSet.id] = [TypeOption.RANGE];
     }
 
     return { isValid: Object.keys(errors).length === 0, errors: errors };
@@ -116,69 +115,70 @@ function validate(definitionJson, valuesJson, isActive)
  * Collects all fields with the values scope they read from, mirroring the client: fields inside a repeatable field set
  * read from that set's array item (keyed by the set's id), all other fields read from the root values.
  */
-function collectFields(node, parent, root, scope, prefix, entries, errors)
+function collectFields(node, parent, root, scope, prefix, entries)
 {
-    if (!isObject(node) || str(node, 'repeatGroupId') !== null) // clones of a repeated set are covered by the original's value array
+    if (node.repeatGroupId) // clones of a repeated set are covered by the original's value array
         return;
 
-    const type = str(node, 'type');
-
-    if (type === 'Field')
+    if (node.type === 'Field')
     {
-        const key = str(node, 'bindingKey') || str(node, 'name') || '';
+        const key = node.bindingKey || node.name || '';
 
-        entries.push({ field: node, parent: parent, value: getValue(scope, key), path: prefix + key, present: hasKey(scope, key) });
+        entries.push({ field: node, parent: parent, scope: scope, value: getValue(scope, key), path: prefix + key, present: hasKey(scope, key) });
         return;
     }
 
-    if (type === 'FieldSet' && bool(node, 'repeatable'))
+    if (node.type === 'FieldSet' && node.repeatable)
     {
-        const id = str(node, 'id') || '',
-            items = Array.isArray(get(root, id)) ? get(root, id) : [],
-            maxRepeats = int(node, 'maxRepeats') || 0,
+        const id = node.id,
+            submitted = getNode(root, id),
+            items = Array.isArray(submitted) ? submitted : [],
             count = Math.max(items.length, 1); // validate at least one item, like the rendered original
-
-        if (maxRepeats > 0 && items.length > maxRepeats) // the client prevents this, so only a tampered request gets here
-            errors[id] = [TypeOption.RANGE];
 
         for (let index = 0; index < count; index++)
         {
             const item = (index < items.length) ? items[index] : null,
                 itemPrefix = id + '[' + index + '].';
 
-            for (const field of children(node, 'fields'))
-                collectFields(field, node, root, item, itemPrefix, entries, errors);
+            for (const field of node.fields || [])
+                collectFields(field, node, root, item, itemPrefix, entries);
 
-            for (const set of children(node, 'fieldSets'))
+            for (const set of node.fieldSets || [])
             {
-                if (bool(set, 'repeatable')) // a nested repeatable set stores its own items from the root, so it's collected once
+                if (set.repeatable) // a nested repeatable set stores its own items from the root, so it's collected once
                 {
                     if (index === 0)
-                        collectFields(set, node, root, root, '', entries, errors);
+                        collectFields(set, node, root, root, '', entries);
                 }
                 else // the fields of a layout field set are stored in this repeat item, like the DataBinder does
-                    collectFields(set, node, root, item, itemPrefix, entries, errors);
+                    collectFields(set, node, root, item, itemPrefix, entries);
             }
         }
 
         return;
     }
 
-    for (const child of children(node, 'fieldSets').concat(children(node, 'fields')))
-        collectFields(child, node, root, scope, prefix, entries, errors);
+    for (const child of (node.fieldSets || []).concat(node.fields || []))
+        collectFields(child, node, root, scope, prefix, entries);
 }
 
-function validateField(entry, compareEntry, checkRequired)
+// like Form.getFieldSets: all field sets, also the nested ones (clones of a repeated set are left out, the original stands for them)
+function getFieldSets(nodes)
+{
+    return nodes.filter(node => !node.repeatGroupId).flatMap(node => (node.type === 'FieldSet' ? [node] : []).concat(getFieldSets(node.fieldSets || [])));
+}
+
+function validateField(entry, compareEntry, required)
 {
     const field = entry.field,
-        settings = get(field, 'validationSettings'),
-        dataType = int(settings, 'dataType'),
+        settings = field.validationSettings || {},
+        dataType = settings.dataType,
         text = entry.value,
         failed = [];
 
     if (text === null || text === '')
     {
-        if (checkRequired && bool(field, 'required'))
+        if (required)
             failed.push(TypeOption.REQUIRED);
 
         return failed;
@@ -190,8 +190,8 @@ function validateField(entry, compareEntry, checkRequired)
         return failed;
     }
 
-    const minLength = int(settings, 'minLength') || 0, // 0 means not set, like the client
-        maxLength = int(settings, 'maxLength') || Infinity;
+    const minLength = settings.minLength || 0, // 0 means not set, like the client
+        maxLength = settings.maxLength || Infinity;
 
     if (typeof text !== 'string') // multi-value field (list): only required and length (the number of selected values) apply
     {
@@ -214,9 +214,9 @@ function validateField(entry, compareEntry, checkRequired)
 
     const isNumber = (dataType === DataTypeOption.INTEGER || dataType === DataTypeOption.FLOAT),
         isText = (!isNumber && dataType !== DataTypeOption.DATETIME),
-        minRange = dbl(settings, 'minRange'),
-        maxRange = dbl(settings, 'maxRange'),
-        pattern = str(settings, 'pattern');
+        minRange = settings.minRange ?? null,
+        maxRange = settings.maxRange ?? null,
+        pattern = settings.pattern;
 
     if (isText && (text.length < minLength || text.length > maxLength))
         failed.push(TypeOption.LENGTH);
@@ -227,7 +227,7 @@ function validateField(entry, compareEntry, checkRequired)
     if (isText && pattern && !isMatch(text, pattern))
         failed.push(TypeOption.REGEX);
 
-    if (compareEntry !== null && !compare(text, compareEntry.value, dataType, str(settings, 'compareOperator')))
+    if (compareEntry !== null && !compare(text, compareEntry.value, dataType, settings.compareOperator))
         failed.push(TypeOption.COMPARE);
 
     return failed;
@@ -242,7 +242,7 @@ function findCompareEntry(entry, entries, compareFieldId)
 
     for (const other of entries)
     {
-        if (str(other.field, 'id') !== compareFieldId)
+        if (other.field.id !== compareFieldId)
             continue;
 
         if (other.parent === entry.parent && getItemPrefix(other.path) === getItemPrefix(entry.path))
@@ -262,10 +262,7 @@ function getItemPrefix(path)
 
 function getValue(scope, key)
 {
-    let node = scope;
-
-    for (const part of key.split('.'))
-        node = get(node, part);
+    const node = getNode(scope, key);
 
     if (node === undefined || node === null)
         return null;
@@ -282,132 +279,17 @@ function getValue(scope, key)
     return (typeof node === 'number') ? String(node) : JSON.stringify(node); // numbers in invariant notation
 }
 
-function hasKey(scope, key)
-{
-    let node = scope;
-
-    for (const part of key.split('.'))
-    {
-        if (!isObject(node) || !Object.hasOwn(node, part)) // own keys only, also true for a key with a null value
-            return false;
-
-        node = node[part];
-    }
-
-    return true;
-}
-
-function mapParents(node, parent, parents)
-{
-    if (!isObject(node))
-        return;
-
-    parents.set(node, parent);
-
-    for (const child of children(node, 'fieldSets').concat(children(node, 'fields')))
-        mapParents(child, node, parents);
-}
-
-function collectConditionalIds(node, ids, requiredByRuleIds)
-{
-    for (const ruleCase of children(node, 'ruleCases'))
-    {
-        for (const action of children(ruleCase, 'actions'))
-        {
-            const actionId = str(action, 'runtimeActionId'),
-                targetId = str(action, 'targetFieldSetId') ?? str(node, 'id'); // the action targets the field itself or a field set
-
-            if (_stateActions.has(actionId))
-                ids.add(targetId);
-            else if (_requiredActions.has(actionId))
-                requiredByRuleIds.add(targetId);
-        }
-    }
-
-    for (const child of children(node, 'fieldSets').concat(children(node, 'fields')))
-        collectConditionalIds(child, ids, requiredByRuleIds);
-}
-
-function collectSkippableSections(rootSets, ids)
-{
-    const sections = rootSets.filter(node => str(node, 'type') === 'Section');
-
-    for (let index = 0; index < sections.length; index++)
-    {
-        const fields = [];
-        collectFieldNodes(sections[index], fields); // all fields inside this section
-
-        for (const field of fields)
-        {
-            for (const ruleCase of children(field, 'ruleCases'))
-            {
-                const from = (str(ruleCase, 'runVisibility') === 'section_hidden') ? 0 : index; // also runs from other pages, so it may jump before the user gets here
-
-                for (const action of children(ruleCase, 'actions'))
-                {
-                    const actionId = str(action, 'runtimeActionId');
-                    let to;
-
-                    if (actionId === 'end_form')
-                        to = sections.length;
-                    else if (actionId === 'show_section')
-                        to = sections.findIndex(section => str(section, 'id') === str(action, 'value'));
-                    else
-                        continue;
-
-                    for (let skipped = from + 1; skipped < to; skipped++) // the sections jumped over (none for a jump back)
-                        ids.add(str(sections[skipped], 'id'));
-                }
-            }
-        }
-    }
-}
-
-function collectFieldNodes(node, fields)
-{
-    if (str(node, 'type') === 'Field')
-    {
-        fields.push(node);
-        return;
-    }
-
-    for (const child of children(node, 'fieldSets').concat(children(node, 'fields')))
-        collectFieldNodes(child, fields);
-}
-
-function isConditional(field, conditionalIds, parents)
-{
-    for (let node = field; node; node = parents.get(node))
-    {
-        if (conditionalIds.has(str(node, 'id')))
-            return true;
-    }
-
-    return false;
-}
-
-function isActiveByDesign(field, parents)
-{
-    for (let node = field; node; node = parents.get(node))
-    {
-        if (bool(node, 'disabled') || (str(node, 'type') !== 'Section' && !bool(node, 'visible', true))) // a section's visible state is just the current page
-            return false;
-    }
-
-    return true;
-}
-
 function isOptionValue(field, value)
 {
-    const options = children(field, 'options');
+    const options = field.options || [];
 
-    if (options.length === 0 || str(field, 'dataSourceId') !== null || bool(get(field, 'componentSettings'), 'allowInput'))
+    if (options.length === 0 || field.dataSourceId || field.componentSettings?.allowInput)
         return true; // no fixed options to check against
 
-    if (options.some(option => str(option, 'name') !== null || str(option, 'bindingKey') !== null))
-        return true; // options bound to their own keys hold booleans, not option values
+    if (options.some(option => option.name || option.bindingKey))
+        return true; // options bound to their own keys hold their own values
 
-    const allowed = new Set(options.map(option => toText(get(option, 'value'))));
+    const allowed = new Set(options.map(option => toText(option.value)));
 
     return Array.isArray(value) ? value.every(item => allowed.has(toText(item))) : allowed.has(value);
 }
@@ -503,46 +385,6 @@ function compare(value, otherValue, dataType, operator)
         case '!=': return first !== second;
         default: return first === second;
     }
-}
-
-function children(node, key)
-{
-    const list = get(node, key);
-    return Array.isArray(list) ? list.filter(child => child != null) : [];
-}
-
-function isObject(value)
-{
-    return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function get(node, key)
-{
-    return (isObject(node) && Object.hasOwn(node, key)) ? node[key] : undefined; // own keys only, so "constructor" or "toString" can't resolve to inherited members
-}
-
-function str(node, key)
-{
-    const value = get(node, key);
-    return (typeof value === 'string') ? value : null;
-}
-
-function bool(node, key, defaultValue = false)
-{
-    const value = get(node, key);
-    return (typeof value === 'boolean') ? value : defaultValue;
-}
-
-function int(node, key)
-{
-    const value = get(node, key);
-    return Number.isInteger(value) ? value : null;
-}
-
-function dbl(node, key)
-{
-    const value = get(node, key);
-    return (typeof value === 'number') ? value : null;
 }
 
 export { validate };
