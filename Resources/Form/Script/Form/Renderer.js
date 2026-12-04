@@ -1455,7 +1455,7 @@ componyx.UI.form_modules.Renderer = class Renderer
             $UI.store[this.form.getId(item, 'remove')].disable();
         }
 
-        if (!this.form.allowLocking || !isFieldSet)
+        if (!this.form.allowLocking || !isFieldSet || $lib.isEmpty(this.form.writerKey)) // locking requires a writer key
             return;
 
         this.cf.createButton(menuEl, this.form.getId(item, 'lock'), this.form.lockFieldSetButtonId,
@@ -1867,6 +1867,9 @@ componyx.UI.form_modules.Renderer = class Renderer
     #updateLockState(fieldSet)
     {
         if (!this.form.isBuildMode())
+            return;
+
+        if ($lib.isEmpty(this.form.writerKey)) // no lock button without a writer key
             return;
 
         const button = $UI.store[this.form.getId(fieldSet, 'lock')],

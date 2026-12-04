@@ -2122,7 +2122,7 @@ declare namespace componyx
              */
             maxHistoryLength: number | null;
             /**
-             * <p>Gets or sets a value indicating whether field sets can be locked in build mode, so other users can't change them. Locking stores the writerKey on the field set; only users with that key (as writerKey or in accessKeys) can change or unlock it. Requires the writerKey property to be set.</p>
+             * <p>Gets or sets a value indicating whether the locking feature is enabled. When enabled, locked field sets can only be changed by users with the lock key (as writerKey or in accessKeys), and users with a writerKey can lock field sets in build mode. When disabled, all lock keys are ignored.</p>
              */
             allowLocking: boolean;
             /**
@@ -2130,7 +2130,7 @@ declare namespace componyx
              */
             accessKeys: string[];
             /**
-             * <p>Gets or sets the key that is written into the items the current user protects, such as a locked field set. Items carrying this key can always be changed by this user.</p>
+             * <p>Gets or sets the key that is written into the items the current user protects, such as a locked field set. Items carrying this key can always be changed by this user. Without a writerKey, the user can't lock anything.</p>
              */
             writerKey: string | null;
             /**
@@ -3001,7 +3001,7 @@ declare namespace componyx
              */
             removeField(field: componyx.UI.Form.Field, resetConfigPanelBar: boolean): void;
             /**
-             * <p>Checks if the field set is locked for the current user. A field set is locked when it, or one of its parents, carries a lockKey that is not the writerKey and not in accessKeys.</p>
+             * <p>Checks if the field set is locked for the current user. A field set is locked when it, or one of its parents, carries a lockKey that is not the writerKey and not in accessKeys. Always false when allowLocking is disabled.</p>
              * @param fieldSet - <p>The field set to check.</p>
              * @returns <p>True if the field set is locked for the current user.</p>
              */

@@ -674,9 +674,9 @@
             */
             this.hasDataBindRootContext = false;
 
-            /** Gets or sets a value indicating whether field sets can be locked in build mode, so other users can't change them. Locking stores the writerKey on the field set; only users with that key (as writerKey or in accessKeys) can change or unlock it. Requires the writerKey property to be set.
-            * @type {boolean}
-            */
+            /** Gets or sets a value indicating whether the locking feature is enabled. When enabled, in build-mode locked field sets can only be changed by users with the lock key (as writerKey or in accessKeys), and users with a writerKey can lock field sets. When disabled all lock keys are ignored.
+             * @type {boolean}
+             */
             this.allowLocking = false;
 
             /** Gets or sets the array of nested field sets. Sections group FieldSets (cannot contain fields) while FieldSets directly contain fields, ensuring every field is always within a FieldSet.
@@ -689,20 +689,17 @@
             */
             this.values = {};
 
-            /**
-             * Gets or sets the field roles that determine how this field’s data is processed by the backend. Each role can specify a default value and be restricted to certain input types.
+            /** Gets or sets the field roles that determine how this field’s data is processed by the backend. Each role can specify a default value and be restricted to certain input types.
              * @type {componyx.UI.Form.FieldRole[]}
              */
             this.fieldRoles = [];
 
-            /**
-             * Gets or sets the access keys of the current user. Items in the form that carry one of these keys, such as a locked field set, can be changed by this user. The writerKey always counts as one of these keys, so it doesn't need to be added here.
+            /** Gets or sets the access keys of the current user. Items in the form that carry one of these keys, such as a locked field set, can be changed by this user. The writerKey always counts as one of these keys, so it doesn't need to be added here.
              * @type {String[]}
              */
             this.accessKeys = [];
 
-            /**
-             * Gets or sets the key that is written into the items the current user protects, such as a locked field set. Items carrying this key can always be changed by this user.
+            /** Gets or sets the key that is written into the items the current user protects, such as a locked field set. Items carrying this key can always be changed by this user. Without a writerKey, the user can't lock anything.
              * @type {String|null}
              */
             this.writerKey = null;
@@ -3979,12 +3976,15 @@
         }
 
         /**
-         * Gets a value indicating whether the field set is locked for the current user: the item itself, or one of its parent field sets, carries a lock key the user has no access to.
+         * Gets a value indicating whether the field set is locked for the current user: the item itself, or one of its parent field sets, carries a lock key the user has no access to. Always false when allowLocking is disabled.
          * @param {componyx.UI.Form.FieldSet} fieldSet - The field set to check.
          * @returns {boolean} True if the item can't be changed by the current user.
          */
         isLocked(fieldSet)
         {
+            if (!this.allowLocking) // locking feature is off, lock keys are ignored
+                return false;
+
             for (let current = fieldSet; current; current = current.parent)
             {
                 if (!$lib.isEmpty(current.lockKey) && !this.hasAccess(current.lockKey))
