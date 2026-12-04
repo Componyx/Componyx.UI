@@ -496,6 +496,9 @@ componyx.UI.form_modules.Renderer = class Renderer
         this.#updateFieldSetTooltip(fieldSet);
         this.#updateRepeatButton(fieldSet);
 
+        if (this.form.allowLocking)
+            this.#updateLockState(fieldSet);
+
         if (!this.form.isBuildMode() && fieldSet.parent && fieldSet.parent.type === 'FieldSet' && fieldSet.repeatable)
             this.#ensureRepeatContainer(fieldSet);
 
@@ -827,7 +830,7 @@ componyx.UI.form_modules.Renderer = class Renderer
 
         if (this.form.isBuildMode())
         {
-            this.#createLabelInput(legend, fieldSet.label);
+            this.#createLabelInput(legend, fieldSet.label, undefined, this.form.isLocked(fieldSet));
             $lib.on(legend, 'click', () => { legend.querySelector('input').focus(); });
         }
 
@@ -889,12 +892,12 @@ componyx.UI.form_modules.Renderer = class Renderer
         this.#updateLabel(item);
     }
 
-    #createLabelInput(element, label, id)
+    #createLabelInput(element, label, id, readOnly = false)
     {
         return $lib.element({
             container: element, tag: 'input',
             attrs: { "data-ui-form-setting": '' },
-            props: { id: id, type: 'text', name: 'label', value: label, placeholder: this.labels.labelPlaceholder }
+            props: { id: id, type: 'text', name: 'label', value: label, placeholder: this.labels.labelPlaceholder, readOnly: readOnly }
         });
     }
 
@@ -1043,7 +1046,7 @@ componyx.UI.form_modules.Renderer = class Renderer
             this.form.applyTemplate(element, templateId, field);
         else if (field.type === 'ContentField')
         {
-            if (this.form.isBuildMode())
+            if (this.form.isBuildMode() && !this.form.isLocked(field.parent)) // a locked content field is rendered as a plain div, without the editor
             {
                 this.#renderContentBuildField(field, callback);
                 fireCallback = false;
@@ -1165,7 +1168,7 @@ componyx.UI.form_modules.Renderer = class Renderer
 
         this.#updateContentFieldSettings(field);
 
-        if (this.form.isBuildMode())
+        if (this.form.isBuildMode() && !this.form.isLocked(field.parent))
             contentFieldEl.contentEditable = true;
 
         return contentFieldEl;
@@ -1336,7 +1339,7 @@ componyx.UI.form_modules.Renderer = class Renderer
 
                 if (field.type === 'FieldSet' || field.type === 'Field')
                 {
-                    const input = this.#createLabelInput(label, field.label);
+                    const input = this.#createLabelInput(label, field.label, undefined, this.form.isLocked(field.parent));
 
                     if (field.type === 'Field')
                     {
@@ -1400,7 +1403,10 @@ componyx.UI.form_modules.Renderer = class Renderer
 
     #createBuildMenu(item)
     {
-        const menuEl = $lib.element(item.element, '', '', '', { "class": this.getCssClass(this.classOption.BUILD_MENU) }),
+        const isFieldSet = item.type === 'FieldSet',
+            isParentLocked = this.form.isLocked(item.parent),
+            isLocked = isFieldSet && this.form.isLocked(item),
+            menuEl = $lib.element(item.element, '', '', '', { "class": this.getCssClass(this.classOption.BUILD_MENU) }),
             addAction = (item, clone) =>
             {
                 const action = (item.type === 'FieldSet')
@@ -1423,7 +1429,7 @@ componyx.UI.form_modules.Renderer = class Renderer
                 hasIcon: true,
                 cssClassIcon: 'ico-bin',
                 cssClass: this.getCssClass(this.classOption.REMOVE),
-                command: (item.type === 'FieldSet') ? this.form.removeFieldSet.bind(this.form, item, true) : this.form.removeField.bind(this.form, item, true)
+                command: (isFieldSet) ? this.form.removeFieldSet.bind(this.form, item, true) : this.form.removeField.bind(this.form, item, true)
             });
         this.cf.createButton(menuEl, this.form.getId(item, 'clone'), this.form.cloneFieldButtonId,
             {
@@ -1438,6 +1444,25 @@ componyx.UI.form_modules.Renderer = class Renderer
                 cssClassIcon: 'ico-plus',
                 cssClass: this.getCssClass(this.classOption.ADD),
                 command: addAction(item, false)
+            });
+
+        if (isParentLocked) // add puts a new item into the parent
+            $UI.store[this.form.getId(item, 'add')].disable();
+
+        if (isParentLocked || isLocked) // clone and remove are not allowed on or inside a locked field set
+        {
+            $UI.store[this.form.getId(item, 'clone')].disable();
+            $UI.store[this.form.getId(item, 'remove')].disable();
+        }
+
+        if (!this.form.allowLocking || !isFieldSet)
+            return;
+
+        this.cf.createButton(menuEl, this.form.getId(item, 'lock'), this.form.lockFieldSetButtonId,
+            {
+                hasIcon: true,
+                cssClass: this.getCssClass(this.classOption.LOCK),
+                command: this.form.toggleFieldSetLock.bind(this.form, item)
             });
     }
 
@@ -1836,6 +1861,42 @@ componyx.UI.form_modules.Renderer = class Renderer
         else if (field.inputType >= this.InputTypeOption.MASKEDTEXTBOX && (component.setValue && currentValue != modelValue))
         {
             component.suppressNextChangeEvent(() => { component.setValue((modelValue == undefined) ? null : modelValue); });
+        }
+    }
+
+    #updateLockState(fieldSet)
+    {
+        if (!this.form.isBuildMode())
+            return;
+
+        const button = $UI.store[this.form.getId(fieldSet, 'lock')],
+            tooltipManager = this.form.tooltipManager,
+            hasLock = !$lib.isEmpty(fieldSet.lockKey),
+            canToggle = !this.form.isLocked(fieldSet);
+
+        fieldSet.element.classList.toggle(this.getCssClass(this.classOption.LOCKED), hasLock);
+
+        if (canToggle && button.disabled) // after the render, so the render can't reset it
+            button.enable();
+        else if (!canToggle && !button.disabled)
+            button.disable();
+
+        let tooltipId = null;
+
+        if (!canToggle)
+        {
+            const keyLabel = this.labels['lockTooltip_' + fieldSet.lockKey];
+            tooltipId = (keyLabel) ? `lockTooltip_${fieldSet.lockKey}` : 'lockTooltip'; // the same id as the label: one template per text
+
+            if (!tooltipManager.hasTemplate(tooltipId))
+                tooltipManager.addTooltip(tooltipId, keyLabel || this.labels.lockTooltip);
+        }
+
+        if (button.tooltipId !== tooltipId) // the button picks up a changed tooltip only when it renders
+        {
+            button.tooltipManagerId = tooltipManager.id;
+            button.tooltipId = tooltipId;
+            button.render();
         }
     }
 

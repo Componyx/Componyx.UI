@@ -170,6 +170,16 @@
                     border-style: dashed;
                 }
 
+                & > .build-menu .button.theme.lock .icon::before
+                {
+                    content: var(--cui-ico-unlock);
+                }
+
+                &.locked > .build-menu .button.theme.lock .icon::before
+                {
+                    content: var(--cui-ico-lock);
+                }
+
                 & > .field-pane
                 {
                     padding: 34px;
@@ -2000,7 +2010,6 @@
         {
             display: none !important;
         }
-
         /* plain blocks while printing: page breaks between flex items are unreliable, especially in Firefox */
         &,
         & .panes,
@@ -2008,31 +2017,27 @@
         {
             display: block !important;
         }
-
-        /* fixed-layout and padding margins only make sense next to the panes */
-        & .form-pane
-        {
-            margin: 0 !important;
-            padding: 0 !important;
-        }
-
-        /* show all sections, not just the selected one */
-        & .form-pane > section
-        {
-            display: flex !important;
-        }
-
-        /* every section starts on a new page */
-        & .form-pane > section + section
-        {
-            break-before: page;
-        }
-
-        /* keep a label and its value together */
-        & .form-field
-        {
-            break-inside: avoid;
-        }
+            /* fixed-layout and padding margins only make sense next to the panes */
+            & .form-pane
+            {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+                /* show all sections, not just the selected one */
+                & .form-pane > section
+                {
+                    display: flex !important;
+                }
+                    /* every section starts on a new page */
+                    & .form-pane > section + section
+                    {
+                        break-before: page;
+                    }
+            /* keep a label and its value together */
+            & .form-field
+            {
+                break-inside: avoid;
+            }
     }
 
     /* when API print is called, hide everything but the form */

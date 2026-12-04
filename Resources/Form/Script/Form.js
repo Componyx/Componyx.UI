@@ -354,6 +354,9 @@
     * @property {String} [configPanel_fieldOptions=Field Options]                                            - Gets or sets the label for the title of the Field Options config-panel.
     * @property {String} [configPanel_validation=Validation Rules]                                           - Gets or sets the label for the title of the Validation Rules config-panel.
     * @property {String} [configPanel_rules=Conditional Rules]                                               - Gets or sets the label for the title of the Conditional Rules config-panel.
+    * 
+    * @property {String} [lockTooltip=This area is locked]                                                   - Gets or sets the tooltip shown on a locked section or field set for users without access. To set a tooltip for blocks locked with a specific access key, add a property named lockTooltip_ followed by that key.
+    * 
     */
 
     /**
@@ -464,6 +467,7 @@
                 REMOVE: 'remove',
                 CLONE: 'clone',
                 ADD: 'add',
+                LOCKED: 'locked',
                 DISABLED: 'disabled',
                 INVISIBLE: 'invisible',
                 READONLY: 'readonly',
@@ -670,6 +674,11 @@
             */
             this.hasDataBindRootContext = false;
 
+            /** Gets or sets a value indicating whether field sets can be locked in build mode, so other users can't change them. Locking stores the writerKey on the field set; only users with that key (as writerKey or in accessKeys) can change or unlock it. Requires the writerKey property to be set.
+            * @type {boolean}
+            */
+            this.allowLocking = false;
+
             /** Gets or sets the array of nested field sets. Sections group FieldSets (cannot contain fields) while FieldSets directly contain fields, ensuring every field is always within a FieldSet.
             * @type {Array<componyx.UI.Form.Section|componyx.UI.Form.FieldSet>} 
             */
@@ -685,6 +694,18 @@
              * @type {componyx.UI.Form.FieldRole[]}
              */
             this.fieldRoles = [];
+
+            /**
+             * Gets or sets the access keys of the current user. Items in the form that carry one of these keys, such as a locked field set, can be changed by this user. The writerKey always counts as one of these keys, so it doesn't need to be added here.
+             * @type {String[]}
+             */
+            this.accessKeys = [];
+
+            /**
+             * Gets or sets the key that is written into the items the current user protects, such as a locked field set. Items carrying this key can always be changed by this user.
+             * @type {String|null}
+             */
+            this.writerKey = null;
 
             /** Gets or sets the panels of the build panel-bar. If using Panel instances, the PanelBar script must be available at design time. If using plain objects, they are converted at runtime, and the PanelBar script is imported in the preRender phase.
             * The cssClass values of the default panels are used by the built-in styling and should be kept unless you intentionally override the design.
@@ -1218,7 +1239,9 @@
                 configPanel_spacer: "Spacer Field Configuration",
                 configPanel_fieldOptions: "Field Options",
                 configPanel_validation: "Validation Rules",
-                configPanel_rules: "Conditional Rules"
+                configPanel_rules: "Conditional Rules",
+
+                lockTooltip: "This area is locked",
             };
 
             /**
@@ -1346,6 +1369,12 @@
              * @type {string}
              */
             this.removeFieldOptionButtonId = null;
+
+            /**
+             * Gets or sets the id of the component from which the settings are cloned for the lock FieldSet button (inside the FieldSet action-menu).
+             * @type {string}
+             */
+            this.lockFieldSetButtonId = null;
 
             /**
              * Gets or sets the id of the component from which the settings are cloned for the add Field option button (inside the Field Options configuration panel).
@@ -3064,6 +3093,9 @@
                 fieldSets = fieldSet.parent?.fieldSets || this.fieldSets,
                 fieldSetIndex = fieldSets.findIndex(fs => fs === fieldSet);
 
+            if (this.isLocked((buildBlock.blockType === Form.BlockTypeOption.FIELD_SET) ? fieldSet.parent : fieldSet))
+                return;
+
             buildBlock.lineBreak = true;
 
             if (buildBlock.blockType === Form.BlockTypeOption.FIELD_SET) // add fieldset with optional fields 
@@ -3545,6 +3577,23 @@
         }
 
         /**
+         * Locks the field set with the writer key of the current user, or unlocks it when it is locked.
+         * A locked field set can only be changed by users who have its lock key.
+         * @param {componyx.UI.Form.FieldSet} fieldSet - The field set to lock or unlock.
+         */
+        toggleFieldSetLock(fieldSet)
+        {
+            if (fieldSet.lockKey && !this.hasAccess(fieldSet.lockKey))
+                return; // locked by someone else, the lock button is disabled for this user
+
+            if (!fieldSet.lockKey && $lib.isEmpty(this.writerKey))
+                throw new Error('A writerKey is required to lock a field set.'); // locking is not possible without a writer key
+
+            fieldSet.lockKey = (fieldSet.lockKey) ? null : this.writerKey;
+            this.updateFieldSet(fieldSet);
+        }
+
+        /**
          * Adds a new field after the specified field into the fieldSets data.
          * @param {componyx.UI.Form.Field} field - The field after which the new field will be added.
          * @param {boolean} clone - A value indicating if the field should be cloned.
@@ -3854,7 +3903,7 @@
         }
 
         /**
-         * Enables or disables remove buttons for root fieldSets, at least one fieldSet is required.
+         * Enables or disables remove buttons for root fieldSets, at least one fieldSet is required. Locked field sets stay disabled.
          */
         updateRemoveButtonState()
         {
@@ -3864,13 +3913,14 @@
             const rootItems = this.fieldSets,
                 setButtonState = (item, disable = false) =>
                 {
-                    const button = $UI.store[this.getId(item, 'remove')];
+                    const button = $UI.store[this.getId(item, 'remove')],
+                        isDisabled = disable || this.isLocked(item); // a locked field set can't be removed
 
-                    if (disable && !button.disabled)
-                        button.disable()
-                    else if (!disable)
+                    if (isDisabled && !button.disabled)
+                        button.disable();
+                    else if (!isDisabled)
                         button.enable();
-                }
+                };
 
             if (rootItems.length && rootItems[0].type === 'FieldSet')
             {
@@ -3926,6 +3976,22 @@
                 item.name = item.id;
 
             return item;
+        }
+
+        /**
+         * Gets a value indicating whether the field set is locked for the current user: the item itself, or one of its parent field sets, carries a lock key the user has no access to.
+         * @param {componyx.UI.Form.FieldSet} fieldSet - The field set to check.
+         * @returns {boolean} True if the item can't be changed by the current user.
+         */
+        isLocked(fieldSet)
+        {
+            for (let current = fieldSet; current; current = current.parent)
+            {
+                if (!$lib.isEmpty(current.lockKey) && !this.hasAccess(current.lockKey))
+                    return true;
+            }
+
+            return false;
         }
 
         /**
@@ -4017,11 +4083,12 @@
                 isActive = this.configPanelManager.isFieldSetActive(fieldSet),
                 panelBar = manager.panelBar,
                 legendInput = fieldSet.element.querySelector('legend > input'),
-                doc = this.ownerDocument || document;
+                doc = this.ownerDocument || document,
+                isLocked = this.isLocked(fieldSet);
 
             if (this.#selectedFieldSetId === fieldSet.id)
             {
-                if (doc.activeElement === legendInput || !this.#selectedFieldId)
+                if (!isLocked && (doc.activeElement === legendInput || !this.#selectedFieldId)) // a locked field set keeps its panels disabled
                 {
                     panelBar.enablePanel('FieldSetPanel');
                     panelBar.expandPanel('FieldSetPanel');
@@ -4039,20 +4106,30 @@
             fieldSet.selected = true;
             fieldSet.element.classList.add(this.getCssClass(this.classOption.SELECTED));
             this.#selectedFieldSetId = fieldSet.id;
-            manager.setActiveFieldSet(fieldSet);
 
-            panelBar.collapseAllPanels(this.dataObserver.activePanelId ? true : false);
-            panelBar.hidePanel('ComponentPanel');
-            panelBar.enablePanel('FieldSetPanel');
-            panelBar.expandPanel('FieldSetPanel');
-
-            if (!isActive) // render panel content
+            if (isLocked) // locked for this user: selected to show where it is, but nothing in the panels can be changed
             {
-                this.dataBinder.bindProperty(fieldSet, legendInput);
-                manager.renderFieldSetPanel(fieldSet);
-                manager.renderRulesPanel(fieldSet);
+                manager.destroy(); // removes the panel content of the previous selection
+                panelBar.collapseAllPanels(true);
+                panelBar.disableAllPanels();
+            }
+            else
+            {
+                manager.setActiveFieldSet(fieldSet);
 
-                this.dataBinder.updateView(true);
+                panelBar.collapseAllPanels(this.dataObserver.activePanelId ? true : false);
+                panelBar.hidePanel('ComponentPanel');
+                panelBar.enablePanel('FieldSetPanel');
+                panelBar.expandPanel('FieldSetPanel');
+
+                if (!isActive) // render panel content
+                {
+                    this.dataBinder.bindProperty(fieldSet, legendInput);
+                    manager.renderFieldSetPanel(fieldSet);
+                    manager.renderRulesPanel(fieldSet);
+
+                    this.dataBinder.updateView(true);
+                }
             }
 
             this.events.onSelectFieldSet.fire(this, { fieldSet: fieldSet });
@@ -4090,6 +4167,12 @@
         {
             if (!this.isBuildMode())
                 return;
+
+            if (this.isLocked(field.parent)) // inside a locked field set: select the field set instead, its panels stay disabled
+            {
+                this.selectFieldSet(field.parent);
+                return;
+            }
 
             const manager = this.configPanelManager,
                 isActive = manager.isFieldActive(field),
@@ -4982,6 +5065,11 @@
         getId(item, suffix)
         {
             return `${this.id}_${item.id}_${suffix.toLowerCase()}`;
+        }
+
+        hasAccess(key)
+        {
+            return key === this.writerKey || this.accessKeys.includes(key);
         }
 
         #dispose(removeElement)

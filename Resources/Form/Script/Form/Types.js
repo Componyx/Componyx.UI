@@ -978,6 +978,12 @@ class FieldSet extends BaseSet
         this.maxRepeats = 0;
 
         /**
+         * Gets or sets the key of the user who locked the field set. The field set is locked when a key is set and can only be changed by users who have this key in their access keys or as their writer key.
+         * @type {String|null}
+         */
+        this.lockKey = null;
+
+        /**
          * Gets or sets the form fields that belong to the field set.
          * @type {componyx.UI.Form.BaseField[]}
          */

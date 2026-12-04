@@ -51,7 +51,12 @@ componyx.UI.form_modules.Draggable = class Draggable
      */
     createDraggableField(dragItem)
     {
-        if (this.form.displayMode !== this.form.constructor.DisplayModeOption.BUILD)
+        if (!this.form.isBuildMode())
+            return;
+
+        const lockTarget = (dragItem.type === 'FieldSet') ? dragItem : (this.form.isField(dragItem.type)) ? dragItem.parent : null;
+
+        if (lockTarget && this.form.isLocked(lockTarget)) // locked fieldsets or fields cannot be dragged
             return;
 
         let element = dragItem.element,
@@ -115,8 +120,14 @@ componyx.UI.form_modules.Draggable = class Draggable
     {
         return Array.from(this.form.querySelectorAll('fieldset')).filter(element =>
             element !== excludeEl &&
-            element.offsetParent !== null // include visible elements only
-        );
+            element.offsetParent !== null && // include visible elements only
+            !this.form.isLocked(this.form.findFieldSetByElement(this.form.fieldSets, element)));
+    }
+
+    #isInsideLockedFieldSet(element)
+    {
+        const fieldSet = this.form.findFieldSetByElement(this.form.fieldSets, element);
+        return fieldSet.parent ? this.form.isLocked(fieldSet.parent) : false;
     }
 
     #createDragGhost(element)
@@ -205,7 +216,8 @@ componyx.UI.form_modules.Draggable = class Draggable
         let dragItem = args.settings._dragItem,
             isBlock = dragItem.type === 'BuildBlock',
             isSet = dragItem.type === 'FieldSet' || (isBlock && dragItem.blockType == this.form.constructor.BlockTypeOption.FIELD_SET),
-            fieldElements = Array.from(args.dropZone.querySelectorAll(isSet ? 'fieldset' : ':scope > .field-pane > .form-field')).filter(el => el !== args.element);
+            fieldElements = Array.from(args.dropZone.querySelectorAll(isSet ? 'fieldset' : ':scope > .field-pane > .form-field'))
+                .filter(el => el !== args.element && !(isSet && this.#isInsideLockedFieldSet(el)));
 
         if (isSet && args.dropZone.nodeName === 'FIELDSET' && args.dropZone !== args.element)
             fieldElements.push(args.dropZone);

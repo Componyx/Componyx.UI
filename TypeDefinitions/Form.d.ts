@@ -258,6 +258,7 @@ declare namespace componyx
             * @property [configPanel_fieldOptions=Field Options] - <p>Gets or sets the label for the title of the Field Options config-panel.</p>
             * @property [configPanel_validation=Validation Rules] - <p>Gets or sets the label for the title of the Validation Rules config-panel.</p>
             * @property [configPanel_rules=Conditional Rules] - <p>Gets or sets the label for the title of the Conditional Rules config-panel.</p>
+            * @property [lockTooltip=This area is locked] - <p>Gets or sets the tooltip shown on the lock button of a locked field set for users without access. To set a tooltip for field sets locked with a specific access key, add a property named lockTooltip_ followed by that key.</p>
             */
             type LabelSettings = {
                 [key: string]: string;
@@ -289,6 +290,8 @@ declare namespace componyx
                 REMOVE: 'remove';
                 CLONE: 'clone';
                 ADD: 'add';
+                LOCK: 'lock';
+                LOCKED: 'locked';
                 DISABLED: 'disabled';
                 INVISIBLE: 'invisible';
                 READONLY: 'readonly';
@@ -1084,6 +1087,7 @@ declare namespace componyx
              * @property [repeatable] - <p>Gets or sets a value indicating if this field set is repeatable.</p>
              * @property [maxRepeats] - <p>Gets or sets a value indicating how many repeats are allowed for this field set. No value or zero means unlimited.</p>
              * @property [repeatLabel] - <p>Gets or sets the field set repeat label.</p>
+             * @property [lockKey] - <p>Gets or sets the key with which the field set is locked. Only users with this key (as writerKey or in accessKeys) can change or unlock it. No value means the field set is not locked.</p>
              * @property [fields] - <p>Gets or sets the form fields that belong to the field set.</p>
              */
             type FieldSetProperties = {
@@ -1092,6 +1096,7 @@ declare namespace componyx
                 repeatable?: boolean;
                 maxRepeats?: number | null;
                 repeatLabel?: string;
+                lockKey?: string | null;
                 fields?: componyx.UI.Form.BaseField[];
             };
             /**
@@ -1557,6 +1562,10 @@ declare namespace componyx
                  * <p>Gets or sets how many repeats are allowed for this field set. No value or zero means unlimited repeats.</p>
                  */
                 maxRepeats: number | null;
+                /**
+                 * <p>Gets or sets the key with which the field set is locked. Only users with this key (as writerKey or in accessKeys) can change or unlock it. No value means the field set is not locked.</p>
+                 */
+                lockKey: string | null;
                 /**
                  * <p>Gets or sets the form fields that belong to the field set.</p>
                  */
@@ -2113,6 +2122,18 @@ declare namespace componyx
              */
             maxHistoryLength: number | null;
             /**
+             * <p>Gets or sets a value indicating whether field sets can be locked in build mode, so other users can't change them. Locking stores the writerKey on the field set; only users with that key (as writerKey or in accessKeys) can change or unlock it. Requires the writerKey property to be set.</p>
+             */
+            allowLocking: boolean;
+            /**
+             * <p>Gets or sets the access keys of the current user. Items in the form that carry one of these keys, such as a locked field set, can be changed by this user. The writerKey always counts as one of these keys, so it doesn't need to be added here.</p>
+             */
+            accessKeys: string[];
+            /**
+             * <p>Gets or sets the key that is written into the items the current user protects, such as a locked field set. Items carrying this key can always be changed by this user.</p>
+             */
+            writerKey: string | null;
+            /**
              * <p>Gets or sets the delay in milliseconds before applying config panel setting changes to the form pane when in form build mode.</p>
              */
             settingUpdateDelay: number;
@@ -2140,6 +2161,10 @@ declare namespace componyx
              * <p>Gets or sets the id of the component from which the settings are cloned for the add Field button (inside the Field action-menu).</p>
              */
             addFieldButtonId: string;
+            /**
+             * <p>Gets or sets the id of the component from which the settings are cloned for the lock FieldSet button (inside the FieldSet action-menu).</p>
+             */
+            lockFieldSetButtonId: string;
             /**
              * <p>Gets or sets the id of the component from which the settings are cloned for the remove Field Option button (inside the Field Options configuration panel).</p>
              */
@@ -2976,6 +3001,17 @@ declare namespace componyx
              */
             removeField(field: componyx.UI.Form.Field, resetConfigPanelBar: boolean): void;
             /**
+             * <p>Checks if the field set is locked for the current user. A field set is locked when it, or one of its parents, carries a lockKey that is not the writerKey and not in accessKeys.</p>
+             * @param fieldSet - <p>The field set to check.</p>
+             * @returns <p>True if the field set is locked for the current user.</p>
+             */
+            isLocked(fieldSet: componyx.UI.Form.FieldSet | componyx.UI.Form.Section): boolean;
+            /**
+             * <p>Locks the field set with the writerKey, or unlocks it if it's already locked. Does nothing if the field set is locked with a key the current user has no access to.</p>
+             * @param fieldSet - <p>The field set to lock or unlock.</p>
+             */
+            toggleFieldSetLock(fieldSet: componyx.UI.Form.FieldSet): void;
+            /**
              * <p>Resets the config panel bar to default disabled and collapsed state.</p>
              */
             resetConfigPanelBar(): void;
@@ -3059,7 +3095,7 @@ declare namespace componyx
              */
             getCssClass(cssClassValue: string): string;
             /**
-             * <p>Enables or disables remove buttons for root fieldSets, at least one fieldSet is required.</p>
+             * <p>Enables or disables remove buttons for root fieldSets, at least one fieldSet is required. Locked field sets stay disabled.</p>
              */
             updateRemoveButtonState(): void;
             /**
