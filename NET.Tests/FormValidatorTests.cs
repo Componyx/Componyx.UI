@@ -65,10 +65,11 @@ namespace Componyx.UI.Tests
             // conditional fields (rules)
             string conditional = "[{'type':'FieldSet','id':'fs','fields':["
                 + "{'type':'Field','id':'other','name':'other','options':[{'value':'yes'},{'value':'no'}]},"
-                + "{'type':'Field','id':'explain','name':'explain','required':true,'visible':false,'ruleCases':[{'actions':[{'runtimeActionId':'show'}]}]}]}]";
-            Check("conditional missing (hidden by rule)", conditional, "{'other':'no'}", "");
-            Check("conditional present and empty", conditional, "{'other':'yes','explain':null}", "explain:0");
-            Check("conditional present and filled", conditional, "{'other':'yes','explain':'because'}", "");
+                + "{'type':'Field','id':'explain','name':'explain','required':true,'visible':false,'ruleCases':[{'ruleGroups':[{'rules':[{'sourceId':'other','comparisonOperator':'equal','value':'yes'}]}],'actions':[{'runtimeActionId':'show'}]}]}]}]";
+            Check("conditional hidden by rule", conditional, "{'other':'no'}", "");
+            Check("conditional shown and empty", conditional, "{'other':'yes','explain':null}", "explain:0");
+            Check("conditional shown and filled", conditional, "{'other':'yes','explain':'because'}", "");
+            Check("conditional shown but key missing (tampered)", conditional, "{'other':'yes'}", "explain:0");
 
             string targetSet = "[{'type':'FieldSet','id':'a','fields':[{'type':'Field','id':'toggle','name':'toggle','ruleCases':[{'actions':[{'runtimeActionId':'hide','targetFieldSetId':'b'}]}]}]},"
                 + "{'type':'FieldSet','id':'b','fields':[{'type':'Field','id':'inner','name':'inner','required':true}]}]";
@@ -90,6 +91,11 @@ namespace Componyx.UI.Tests
             Check("repeatable too many", repeat, "{'people':[{'person':'a'},{'person':'b'},{'person':'c'}]}", "people:3");
             Check("repeatable missing entirely (static)", repeat, "{}", "people[0].person:0");
 
+            string hiddenRepeat = "[{'type':'FieldSet','id':'fs','fields':[{'type':'Field','id':'kids','name':'kids','ruleCases':[{'ruleGroups':[{'rules':[{'sourceId':'kids','comparisonOperator':'equal','value':'no'}]}],'actions':[{'runtimeActionId':'hide','targetFieldSetId':'children'}]}]}],"
+                + "'fieldSets':[{'type':'FieldSet','id':'children','repeatable':true,'maxRepeats':1,'fields':[{'type':'Field','id':'child','name':'child'}]}]}]";
+            Check("repeatable too many but hidden by a rule", hiddenRepeat, "{'kids':'no','children':[{'child':'a'},{'child':'b'}]}", "");
+            Check("repeatable too many and shown", hiddenRepeat, "{'kids':'yes','children':[{'child':'a'},{'child':'b'}]}", "children:3");
+
             // sections and branching
             string branching = "["
                 + Section("s1", "{'type':'Field','id':'q1','name':'q1','required':true,'ruleCases':[{'actions':[{'runtimeActionId':'show_section','value':'s4'}]}]}") + ","
@@ -98,7 +104,14 @@ namespace Componyx.UI.Tests
                 + Section("s4", "{'type':'Field','id':'q4','name':'q4','required':true}") + "]";
             Check("skipped sections may be missing", branching, "{'q1':'x','q4':'y'}", "");
             Check("section 1 and target section stay strict", branching, "{}", "q1:0|q4:0");
-            Check("skippable section submitted empty is still checked", branching, "{'q1':'x','q2':'','q4':'y'}", "q2:0");
+            Check("jumped section submitted empty is skipped", branching, "{'q1':'x','q2':'','q4':'y'}", "");
+
+            string conditionalJump = "["
+                + Section("s1", "{'type':'Field','id':'q1','name':'q1','ruleCases':[{'ruleGroups':[{'rules':[{'sourceId':'q1','comparisonOperator':'equal','value':'jump'}]}],'actions':[{'runtimeActionId':'show_section','value':'s3'}]}]}") + ","
+                + Section("s2", "{'type':'Field','id':'q2','name':'q2','required':true}") + ","
+                + Section("s3", "{'type':'Field','id':'q3','name':'q3'}") + "]";
+            Check("jump taken: section skipped", conditionalJump, "{'q1':'jump','q2':null}", "");
+            Check("jump not taken: section checked", conditionalJump, "{'q1':'stay','q2':null}", "q2:0");
 
             string endForm = "["
                 + Section("s1", "{'type':'Field','id':'q1','name':'q1','ruleCases':[{'actions':[{'runtimeActionId':'end_form'}]}]}") + ","
@@ -115,6 +128,39 @@ namespace Componyx.UI.Tests
                 + Section("s1", "{'type':'Field','id':'q1','name':'q1','required':true}") + ","
                 + Section("s2", "{'type':'Field','id':'q2','name':'q2','required':true,'ruleCases':[{'actions':[{'runtimeActionId':'show_section','value':'s1'}]}]}") + "]";
             Check("jump back skips nothing", back, "{}", "q1:0|q2:0");
+
+            // rules evaluated with the submitted values: required, optional, disable, repeat items, actions that may wait
+            string ruleState = "[{'type':'FieldSet','id':'fs','fields':["
+                + "{'type':'Field','id':'sms','name':'sms','options':[{'value':'yes'},{'value':'no'}]},"
+                + "{'type':'Field','id':'phone','name':'phone','ruleCases':[" + Rule("sms", "equal", "'yes'", "required") + "]},"
+                + "{'type':'Field','id':'fax','name':'fax','required':true,'ruleCases':[" + Rule("sms", "equal", "'yes'", "optional") + "]},"
+                + "{'type':'Field','id':'mail','name':'mail','required':true,'ruleCases':[" + Rule("sms", "equal", "'yes'", "disable") + "]},"
+                + "{'type':'Field','id':'age','name':'age'},"
+                + "{'type':'Field','id':'guardian','name':'guardian','ruleCases':[" + Rule("age", "less_than", "'18'", "required") + "]}]}]";
+            Check("rules with sms yes, age 15", ruleState, "{'sms':'yes','phone':null,'fax':null,'mail':null,'age':15,'guardian':null}", "guardian:0|phone:0");
+            Check("rules with sms no, age 30", ruleState, "{'sms':'no','phone':null,'fax':null,'mail':null,'age':30,'guardian':null}", "fax:0|mail:0");
+
+            string repeatRule = "[{'type':'FieldSet','id':'persons','repeatable':true,'fields':["
+                + "{'type':'Field','id':'hasPartner','name':'hasPartner'},"
+                + "{'type':'Field','id':'partnerName','name':'partnerName','ruleCases':[" + Rule("hasPartner", "equal", "'yes'", "required") + "]}]}]";
+            Check("rule per repeat item", repeatRule, "{'persons':[{'hasPartner':'yes','partnerName':null},{'hasPartner':'no','partnerName':null}]}", "persons[0].partnerName:0");
+
+            string waiting = "[{'type':'FieldSet','id':'fs','fields':["
+                + "{'type':'Field','id':'sms','name':'sms'},"
+                + "{'type':'Field','id':'phone','name':'phone','ruleCases':[{'ruleGroups':[{'rules':[{'sourceId':'sms','comparisonOperator':'equal','value':'yes'}]}],'actions':[{'runtimeActionId':'confirm'},{'runtimeActionId':'required'}]}]},"
+                + "{'type':'Field','id':'note','name':'note','visible':false,'required':true,'ruleCases':[{'ruleGroups':[{'rules':[{'sourceId':'sms','comparisonOperator':'equal','value':'yes'}]}],'actions':[{'runtimeActionId':'confirm'},{'runtimeActionId':'show'}]}]}]}]";
+            Check("after an action that may wait: required not checked", waiting, "{'sms':'yes','phone':null}", "");
+            Check("after an action that may wait: the key decides", waiting, "{'sms':'yes','phone':null,'note':null}", "note:0");
+
+            string alertFirst = "[{'type':'FieldSet','id':'fs','fields':[{'type':'Field','id':'sms','name':'sms'},"
+                + "{'type':'Field','id':'phone','name':'phone','ruleCases':[{'ruleGroups':[{'rules':[{'sourceId':'sms','comparisonOperator':'equal','value':'yes'}]}],'actions':[{'runtimeActionId':'alert'},{'runtimeActionId':'required'}]}]}]}]";
+            Check("after an alert (doesn't wait): required checked", alertFirst, "{'sms':'yes','phone':null}", "phone:0");
+
+            string shared = "[{'type':'FieldSet','id':'minor','fields':[{'type':'Field','id':'isMinor','name':'isMinor'},{'type':'Field','id':'newsletter','name':'newsletter'}]},"
+                + "{'type':'FieldSet','id':'contact','fields':["
+                + "{'type':'Field','id':'email','name':'email','ruleCases':[{'ruleGroups':[{'rules':[{'sourceId':'isMinor','comparisonOperator':'equal','value':'yes'}]}],'actions':[{'runtimeActionId':'optional','targetFieldSetId':'contact'}]}]},"
+                + "{'type':'Field','id':'phone','name':'phone','ruleCases':[{'ruleGroups':[{'rules':[{'sourceId':'newsletter','comparisonOperator':'equal','value':'yes'}]}],'actions':[{'runtimeActionId':'required','targetFieldSetId':'contact'}]}]}]}]";
+            Check("rules of two fields set the same state: required not checked", shared, "{'isMinor':'yes','newsletter':'yes','email':null,'phone':null}", "");
 
             Console.WriteLine();
             Console.WriteLine(_passed + " passed, " + _failed + " failed");
@@ -153,6 +199,11 @@ namespace Componyx.UI.Tests
         private static string Section(string id, string field)
         {
             return "{'type':'Section','id':'" + id + "','fieldSets':[{'type':'FieldSet','id':'" + id + "_set','fields':[" + field + "]}]}";
+        }
+
+        private static string Rule(string sourceId, string comparisonOperator, string value, string actionId)
+        {
+            return "{'ruleGroups':[{'rules':[{'sourceId':'" + sourceId + "','comparisonOperator':'" + comparisonOperator + "','value':" + value + "}]}],'actions':[{'runtimeActionId':'" + actionId + "'}]}";
         }
 
         private static string J(string text)
