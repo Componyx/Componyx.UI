@@ -247,7 +247,7 @@ await (async function ()
                     events: {
                         input: (e) =>
                         {
-                            const val = e.target.value,
+                            const val = this.form.getValidFieldNameFromLabel(e.target.value.trim()),
                                 duplicate = this.form.getFields().some(f => f.id !== field.id && f.name === val);
 
                             if (!val || duplicate)
@@ -258,7 +258,7 @@ await (async function ()
                         blur: (e) =>
                         {
                             const oldName = field.name,
-                                val = e.target.value.trim(),
+                                val = this.form.getValidFieldNameFromLabel(e.target.value.trim()),
                                 duplicate = this.form.getFields().some(f => f.id !== field.id && f.name === val);
 
                             e.target.classList.remove('invalid');
@@ -269,43 +269,10 @@ await (async function ()
                             {
                                 field.name = val;
 
-                                this.form.getFields().forEach(f =>
-                                {
-                                    (f.ruleCases || []).forEach(ruleCase =>
-                                    {
-                                        (ruleCase.actions || []).forEach(action =>
-                                        {
-                                            if (action.expression)
-                                            {
-                                                const found = [];
-                   
-                                                this.expressionEngine.evaluate(action.expression, (token, startIndex) =>
-                                                {
-                                                    if (token === oldName)
-                                                        found.push({ startIndex, length: token.length });
-                                                });
+                                const changedItems = this.form.replaceNamesInExpressions(this.form.getFields(), new Map([[oldName, val]]));
 
-                                                if (found.length > 0)
-                                                {
-                                                    // Sort found by descending startIndex to avoid messing up indexes during replacements
-                                                    found.sort((a, b) => b.startIndex - a.startIndex);
-
-                                                    let expr = action.expression;
-
-                                                    for (const f of found)
-                                                    {
-                                                        expr = expr.substring(0, f.startIndex) + val + expr.substring(f.startIndex + f.length);
-                                                    }
-
-                                                    action.expression = expr;
-
-                                                    if (f.id === field.id)
-                                                        this.renderRulesPanel(field);
-                                                }
-                                            }
-                                        });
-                                    });
-                                });
+                                if (changedItems.some(item => item.id === field.id)) // the rules panel of this field shows an expression with the old name
+                                    this.renderRulesPanel(field);
                             }
 
                             this.form.autoNameCandidates.delete(field.id);

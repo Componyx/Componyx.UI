@@ -87,6 +87,7 @@
     * @property {String} [cloneItemPrefix=Clone]                                                           - Gets or sets the prefix used for cloning an item. The type description of the item is used as suffix.
     * @property {String} [lockItemPrefix=Lock]                                                               - Gets or sets the prefix used for locking an item. The type description of the item is used as suffix.
     * @property {String} [unlockItemPrefix=Unlock]                                                           - Gets or sets the prefix used for unlocking an item. The type description of the item is used as suffix.
+    * @property {String} [saveItemPrefix=Save]                                                               - Gets or sets the prefix used for saving an item as a reusable build block. The type description of the item is used as suffix.
     * @property {String} [labelPlaceholder=Enter a label]                                                    - Gets or sets the placeholder to display when a label is empty.
     * @property {String} [headerTitle=Form Header]                                                           - Gets or sets the header title.
     * @property {String} [sectionSwitch=Enable Sections]                                                     - Gets or sets the label for the Sections switch.
@@ -350,6 +351,12 @@
     * @property {String} [buildPanel_fields=Fields]                                                          - Gets or sets the label for the title of the Fields build-panel.
     * @property {String} [buildPanel_content=Content]                                                        - Gets or sets the label for the title of the Content build-panel.
     * @property {String} [buildPanel_navigator=Navigator]                                                    - Gets or sets the label for the title of the Navigator build-panel.
+    * @property {String} [buildPanel_savedBlocks=Saved Blocks]                                               - Gets or sets the label for the title of the Saved Blocks build-panel.
+    * @property {String} [savedBlocksEmptyHint=Save a field set to reuse it here.]                          - Gets or sets the message to display when the Saved Blocks build-panel is empty.
+    * @property {String} [saveBlockDialogHeader=Save Block]                                                  - Gets or sets the header label for the save block dialog.
+    * @property {String} [saveBlockName=Block Name]                                                          - Gets or sets the label for the name input in the save block dialog.
+    * @property {String} [saveBlockNameRequired=Enter a block name.]                                         - Gets or sets the message shown in the save block dialog when the name is empty.
+    * @property {String} [saveBlockNameExists=A block with this name already exists.]                        - Gets or sets the message shown in the save block dialog when a saved block with the same name exists.
     * @property {String} [configPanel_fieldset=FieldSet Configuration]                                       - Gets or sets the label for the title of the FieldSet config-panel.
     * @property {String} [configPanel_field=Field Configuration]                                             - Gets or sets the label for the title of the Field config-panel.
     * @property {String} [configPanel_content=Content Field Configuration]                                   - Gets or sets the label for the title of the Content config-panel.
@@ -472,6 +479,7 @@
                 ADD: 'add',
                 LOCK: 'lock',
                 LOCKED: 'locked',
+                SAVE: 'save',
                 DISABLED: 'disabled',
                 INVISIBLE: 'invisible',
                 READONLY: 'readonly',
@@ -683,6 +691,11 @@
              */
             this.allowLocking = false;
 
+            /** Gets or sets a value indicating whether field sets can be saved as reusable build blocks in build-mode. Saved blocks are shown in the panel set by savedBlocksPanelId. Store them via the onSaveBlock event and pass them back in buildBlocks to load them again.
+             * @type {boolean}
+             */
+            this.allowBlockSaving = false;
+
             /** Gets or sets the array of nested field sets. Sections group FieldSets (cannot contain fields) while FieldSets directly contain fields, ensuring every field is always within a FieldSet.
             * @type {Array<componyx.UI.Form.Section|componyx.UI.Form.FieldSet>} 
             */
@@ -723,6 +736,11 @@
                     id: 'Content',
                     cssClass: 'content-panel',
                     title: ':buildPanel_content',
+                },
+                {
+                    id: 'SavedBlocks',
+                    cssClass: 'saved-blocks-panel',
+                    title: ':buildPanel_savedBlocks',
                 },
                 {
                     id: 'Navigator',
@@ -971,6 +989,7 @@
                 cloneItemPrefix: "Clone ",
                 lockItemPrefix: "Lock ",
                 unlockItemPrefix: "Unlock ",
+                saveItemPrefix: "Save ",
                 labelPlaceholder: "Enter a label",
                 headerTitle: "Form Header",
                 sectionSwitch: "Enable Sections",
@@ -1237,6 +1256,12 @@
                 buildPanel_fields: "Fields",
                 buildPanel_content: "Content",
                 buildPanel_navigator: "Navigator",
+                buildPanel_savedBlocks: "Saved Blocks",
+                savedBlocksEmptyHint: "Save a field set to reuse it here.",
+                saveBlockDialogHeader: "Save Block",
+                saveBlockName: "Block Name",
+                saveBlockNameRequired: "Enter a block name.",
+                saveBlockNameExists: "A block with this name already exists.",
                 configPanel_fieldset: "FieldSet Configuration",
                 configPanel_field: "Field Configuration",
                 configPanel_content: "Content Field Configuration",
@@ -1298,6 +1323,12 @@
              * @type {String}
              */
             this.navigatorPanelId = 'Navigator';
+
+            /**
+             * Gets or sets the panel id in the build panels for the saved blocks. The panel is hidden when allowBlockSaving is disabled.
+             * @type {String}
+             */
+            this.savedBlocksPanelId = 'SavedBlocks';
 
             /**
              * Gets or sets the CRSF Token to send with each server endpoint request.
@@ -1379,6 +1410,12 @@
              * @type {string}
              */
             this.lockFieldSetButtonId = null;
+
+            /**
+             * Gets or sets the id of the component from which the settings are cloned for the save block button (inside the action-menu).
+             * @type {string}
+             */
+            this.saveBlockButtonId = null;
 
             /**
              * Gets or sets the id of the component from which the settings are cloned for the add Field option button (inside the Field Options configuration panel).
@@ -1747,6 +1784,12 @@
             this.confirmDialogId = null;
 
             /**
+             * Gets or sets the id of the component from which the settings are cloned for the save block dialog.
+             * @type {string}
+             */
+            this.saveBlockDialogId = null;
+
+            /**
              * Gets or sets the id of the component from which the settings are cloned for the previous section button.
              * @type {string}
              */
@@ -1935,6 +1978,15 @@
             */
 
             /**
+            * @typedef {Object} componyx.UI.Form.SaveBlockEventArgs
+            * @property {componyx.UI.Form.BuildBlock} buildBlock - The saved build block, with the copied field set in buildBlock.fieldSet. Store it and pass it back in buildBlocks to load it again. Its icon (cssClassIcon) and cssClass can be changed here before it is added to the panel.
+            * @property {Object} result - The save result. Set `result.success` to false to reject the block, for example when the name already exists in your storage.
+            * @property {boolean} [result.error] - A value indicating if an exception was thrown. The block is not added.
+            * @property {boolean} [result.success] - A value indicating if the block was saved. When false, the save dialog opens again.
+            * @property {string} [result.message] - The message shown in the save dialog when the block is rejected.
+            */
+
+            /**
              * Callback for fieldset events.
              * @typedef {function} componyx.UI.Form.FieldSetEventHandler
              * @param {componyx.UI.Form} form - The form instance firing the event.
@@ -1998,6 +2050,13 @@
              */
 
             /**
+             * Callback for save block events.
+             * @typedef {function} componyx.UI.Form.SaveBlockEventHandler
+             * @param {componyx.UI.Form} form - The form instance firing the event.
+             * @param {componyx.UI.Form.SaveBlockEventArgs} eventArgs - The event details.
+             */
+
+            /**
              * @class
              * @augments componyx.UI.base.Events
              * @memberof componyx.UI.Form
@@ -2013,6 +2072,7 @@
              * @property {componyx.UI.base.Event} onSelectField - Fires when a field is selected. @see {@link componyx.UI.Form.SelectFieldEventHandler}
              * @property {componyx.UI.base.Event} onCreateSanitizer - Fires when the default HTML sanitizer is created, allowing optional configuration. @see {@link componyx.UI.Form.CreateSanitizerEventHandler}
              * @property {componyx.UI.base.Event} onSave - Fires when the form definition is saved in build mode. @see {@link componyx.UI.Form.SaveEventHandler}
+             * @property {componyx.UI.base.Event} onSaveBlock - Fires when a field set is saved as a reusable build block in build mode. @see {@link componyx.UI.Form.SaveBlockEventHandler}
              * @property {componyx.UI.base.Event} onSubmit - Fires when the form values are submitted. @see {@link componyx.UI.Form.SubmitEventHandler}
              * @property {componyx.UI.base.Event} onSubmitCanceled - Fires when the form submit is canceled because of the rule case cancel submit action. @see {@link componyx.UI.Form.SubmitEventHandler}
              * @property {componyx.UI.base.Event} onEndForm - Fires when the form end action is executed. @see {@link componyx.UI.Form.BaseEventHandler}
@@ -2033,6 +2093,7 @@
                 this.onSelectField = $base.static.createEvent('onSelectField');
                 this.onCreateSanitizer = $base.static.createEvent('onCreateSanitizer');
                 this.onSave = $base.static.createEvent('onSave');
+                this.onSaveBlock = $base.static.createEvent('onSaveBlock');
                 this.onSubmit = $base.static.createEvent('onSubmit');
                 this.onSubmitCanceled = $base.static.createEvent('onSubmitCanceled');
                 this.onEndForm = $base.static.createEvent('onEndForm');
@@ -3107,7 +3168,7 @@
                 const newFieldSet = this.createItemFromBuildBlock(buildBlock);
 
                 fieldSets.splice(fieldSetIndex + 1, 0, newFieldSet);
-                newFieldSet.parent = fieldSet.parent;
+                this.setParentReferences(fieldSets, fieldSet.parent); // also sets the parents inside the new field set (a saved block has nested fields and field sets)
                 this.renderFieldSet(newFieldSet);
             }
             else
@@ -3122,6 +3183,15 @@
 
         createItemFromBuildBlock(buildBlock)
         {
+            if (buildBlock.blockType === Form.BlockTypeOption.FIELD_SET && buildBlock.fieldSet) // saved block: insert a copy of the stored field set with its own label
+            {
+                const fieldSet = new Form.FieldSet({ ...buildBlock.fieldSet, _keepOriginal: false });
+
+                fieldSet.lineBreak = buildBlock.lineBreak;
+                this.#prepareCopy(fieldSet, buildBlock.fieldSet);
+                return fieldSet;
+            }
+
             const className = Form.BlockTypeOption.getName(buildBlock.blockType),
                 BlockClass = Form[className],
                 props = {};
@@ -3538,7 +3608,12 @@
                     ? siblings[index + 1]
                     : null,
                 props = (clone) ? { ...fieldSet, _keepOriginal: false } : { label: defaultLabel },
-                newFieldSet = this.ensureItemId(new Form.FieldSet(props));
+                newFieldSet = new Form.FieldSet(props);
+
+            if (clone && this.isBuildMode()) // not for runtime repeats, those keep pointing to the original fields
+                this.#prepareCopy(newFieldSet, fieldSet);
+
+            this.ensureItemId(newFieldSet);
 
             newFieldSet.lineBreak = (!nextFieldSet || nextFieldSet.lineBreak === true);
             siblings.splice(index + 1, 0, newFieldSet);
@@ -3598,6 +3673,110 @@
         }
 
         /**
+         * Saves the item as a reusable build block. Opens a dialog to name the block, fires the onSaveBlock event and adds the block to the saved blocks panel when it is saved.
+         * Only field sets can be saved for now.
+         * @param {componyx.UI.Form.FieldSet} fieldSet - The field set to save.
+         */
+        saveAsBlock(fieldSet)
+        {
+            if (!this.allowBlockSaving || this.isLocked(fieldSet)) // a locked field set can't be copied, the save button is disabled for this user
+                return;
+
+            this.#showSaveBlockDialog(fieldSet);
+        }
+
+        /**
+         * Shows the dialog to name the saved block. The dialog stays open while the name is empty, already exists or is rejected by the onSaveBlock handler, and shows the reason below the input.
+         * @param {componyx.UI.Form.FieldSet} fieldSet - The field set to save.
+         * @private
+         */
+        #showSaveBlockDialog(fieldSet)
+        {
+            const id = `${this.id}_save_block_dialog`,
+                inputId = `${id}_name`,
+                content = $lib.element({ tag: 'div' }),
+                feedback = $lib.element({ attrs: { class: this.getCssClass(this.classOption.VALIDATION_FEEDBACK) } }),
+                input = this.componentFactory.createTextInput(inputId, 'name', fieldSet.label || '', '', {
+                    input: () => // typing clears the previous message
+                    {
+                        input.classList.remove('invalid');
+                        feedback.textContent = '';
+                    }
+                }),
+                showMessage = (message) =>
+                {
+                    input.classList.add('invalid');
+                    feedback.textContent = message;
+                },
+                dialog = this.componentFactory.createComponent(this, componyx.UI.Dialog, this.componentFactory.createElement(id).id, this.saveBlockDialogId);
+
+            $lib.element({ container: content, tag: 'label', content: this.labels.saveBlockName, attrs: { for: inputId } });
+            content.appendChild(input);
+            content.appendChild(feedback);
+            dialog.autoClose = false; // the dialog stays open while the name is invalid
+
+            dialog.confirm(async (dialog, userConfirmed) =>
+            {
+                if (!userConfirmed)
+                {
+                    dialog.hide();
+                    return;
+                }
+
+                const name = input.value.trim(),
+                    exists = this.buildBlocks.some(b => b.fieldSet && b.label.toLowerCase() === name.toLowerCase());
+
+                if (!name)
+                    showMessage(this.labels.saveBlockNameRequired);
+                else if (exists)
+                    showMessage(this.labels.saveBlockNameExists);
+                else
+                {
+                    const result = await this.#saveBlock(fieldSet, name);
+
+                    if (!result.error && result.success === false) // rejected by the onSaveBlock handler
+                        showMessage(result.message || '');
+                    else
+                        dialog.hide();
+                }
+            }, this.labels.saveBlockDialogHeader, content);
+        }
+
+        /**
+         * Creates the build block from a copy of the field set, fires the onSaveBlock event and adds the block to the saved blocks panel when it is saved.
+         * @param {componyx.UI.Form.FieldSet} fieldSet - The field set to save.
+         * @param {string} name - The name of the block.
+         * @returns {Promise<Object>} The save result.
+         * @private
+         */
+        async #saveBlock(fieldSet, name)
+        {
+            const copy = JSON.parse(JSON.stringify(fieldSet, function (key, value)
+            {
+                return (key === 'selected' && this.type !== 'FieldOption') ? undefined : value; // the selection state is not part of the block, the selected state of options is
+            })),
+                buildBlock = new Form.BuildBlock({
+                    blockType: Form.BlockTypeOption.FIELD_SET,
+                    label: name,
+                    cssClass: 'field-set',
+                    cssClassIcon: 'ico-group',
+                    panelId: this.savedBlocksPanelId,
+                    fieldSet: copy
+                }),
+                eventArgs = { buildBlock, result: { error: false, success: true } };
+
+            await this.events.onSaveBlock.fire(this, eventArgs);
+
+            if (!eventArgs.result.error && eventArgs.result.success)
+            {
+                this.buildBlocks.push(buildBlock);
+                this.buildPanelManager.addSavedBlock(buildBlock);
+            }
+
+            return eventArgs.result;
+        }
+
+        /**
          * Adds a new field after the specified field into the fieldSets data.
          * @param {componyx.UI.Form.Field} field - The field after which the new field will be added.
          * @param {boolean} clone - A value indicating if the field should be cloned.
@@ -3614,6 +3793,9 @@
                 props = clone ? { ...field, _keepOriginal: false } : { label: defaultLabel, inputType: field.inputType },
                 FieldClass = Form[field.type],
                 newField = new FieldClass(props);
+
+            if (clone)
+                this.#prepareCopy(newField, field);
 
             this.ensureItemId(newField);
             newField.lineBreak = (!context.nextField || context.nextField.lineBreak === true);
@@ -3980,6 +4162,129 @@
                 item.name = item.id;
 
             return item;
+        }
+
+        /**
+         * Replaces field names in the action expressions of the specified items. All names are replaced in one pass, so a replaced name is never replaced again.
+         * @param {Array<componyx.UI.Form.Field|componyx.UI.Form.FieldSet>} items - The items whose rule case actions are updated.
+         * @param {Map<string, string>} nameMap - The old names mapped to the new names.
+         * @returns {Array<componyx.UI.Form.Field|componyx.UI.Form.FieldSet>} The items whose expressions changed.
+         * @private
+         */
+        replaceNamesInExpressions(items, nameMap)
+        {
+            const changedItems = [];
+
+            items.forEach(item =>
+            {
+                (item.ruleCases || []).forEach(ruleCase =>
+                {
+                    (ruleCase.actions || []).forEach(action =>
+                    {
+                        if (!action.expression)
+                            return;
+
+                        const found = [];
+
+                        this.expressionEngine.evaluate(action.expression, (token, startIndex) =>
+                        {
+                            if (nameMap.has(token))
+                                found.push({ startIndex, length: token.length, name: nameMap.get(token) });
+                        });
+
+                        if (found.length === 0)
+                            return;
+
+                        found.sort((a, b) => b.startIndex - a.startIndex); // replace from the end, so the start indexes of the earlier matches stay correct
+
+                        let expr = action.expression;
+
+                        for (const match of found)
+                            expr = expr.substring(0, match.startIndex) + match.name + expr.substring(match.startIndex + match.length);
+
+                        action.expression = expr;
+
+                        if (!changedItems.includes(item))
+                            changedItems.push(item);
+                    });
+                });
+            });
+
+            return changedItems;
+        }
+
+        /**
+         * Prepares a copied field set or field before it is added to the form. Every item inside gets a new id, field names stay the same when they are free (otherwise a number is added, like email_2). 
+         * The rules, actions and compare validations inside the copy point to the copied items instead of the originals. References to items outside the copy stay unchanged.
+         * @param {componyx.UI.Form.FieldSet|componyx.UI.Form.Field} copy - The copy, created with _keepOriginal set to false, so it has no ids and names yet.
+         * @param {componyx.UI.Form.FieldSet|componyx.UI.Form.Field} original - The copied item, with its original ids and names.
+         * @private
+         */
+        #prepareCopy(copy, original)
+        {
+            const idMap = new Map(),
+                nameMap = new Map(),
+                usedNames = new Set(this.getFields().map(f => f.name)),
+                copiedItems = [],
+                remap = (id) => (idMap.has(id)) ? idMap.get(id) : id;
+
+            const mapItem = (copyItem, originalItem) =>
+            {
+                if (this.isField(copyItem.type) && !$lib.isEmpty(originalItem.name) && originalItem.name !== originalItem.id) // a generated name (equal to the id) is generated again from the new id
+                {
+                    let name = originalItem.name,
+                        counter = 2;
+
+                    while (usedNames.has(name))
+                        name = `${originalItem.name}_${counter++}`; // create a new name by adding a number to the original name and test if it is free
+
+                    copyItem.name = name;
+                    usedNames.add(name);
+
+                    if (name !== originalItem.name)
+                        nameMap.set(originalItem.name, name);
+                }
+
+                this.ensureItemId(copyItem);
+                idMap.set(originalItem.id, copyItem.id);
+                copiedItems.push(copyItem);
+
+                (copyItem.fieldSets || []).forEach((fs, index) => mapItem(fs, originalItem.fieldSets[index]));
+                (copyItem.fields || []).forEach((f, index) => mapItem(f, originalItem.fields[index]));
+            };
+
+            mapItem(copy, original);
+
+            copiedItems.forEach(item =>
+            {
+                if (item.validationSettings?.compareFieldId)
+                    item.validationSettings.compareFieldId = remap(item.validationSettings.compareFieldId);
+
+                (item.ruleCases || []).forEach(ruleCase => // the copy clears the ids, the rules panel finds rule cases, groups, rules and actions by id
+                {
+                    ruleCase.id = this.guid();
+
+                    (ruleCase.ruleGroups || []).forEach(ruleGroup =>
+                    {
+                        ruleGroup.id = this.guid();
+
+                        (ruleGroup.rules || []).forEach(rule =>
+                        {
+                            rule.id = this.guid();
+                            rule.sourceId = remap(rule.sourceId);
+                        });
+                    });
+
+                    (ruleCase.actions || []).forEach(action =>
+                    {
+                        action.id = this.guid();
+                        action.targetFieldSetId = remap(action.targetFieldSetId);
+                    });
+                });
+            });
+
+            if (nameMap.size)
+                this.replaceNamesInExpressions(copiedItems, nameMap);
         }
 
         /**

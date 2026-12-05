@@ -19,10 +19,10 @@ declare namespace componyx
             * @property [newItemPrefix=New] - <p>Gets or sets the prefix used when a new type is created without a custom label.</p>
             * @property [addItemPrefix=Add] - <p>Gets or sets the prefix used for adding an item. The type description of the item is used as suffix.</p>
             * @property [removeItemPrefix=Remove] - <p>Gets or sets the prefix used for removing an item. The type description of the item is used as suffix.</p>
-            * @property [applyToItemPrefix=Apply to] - <p>Gets or sets the prefix used for apply to.The type description of the item is used as suffix.</p>
             * @property [cloneItemPrefix=Clone] - <p>Gets or sets the prefix used for cloning an item. The type description of the item is used as suffix.</p>
             * @property [lockItemPrefix=Lock] - <p>Gets or sets the prefix used for locking an item. The type description of the item is used as suffix.</p>
             * @property [unlockItemPrefix=Unlock] - <p>Gets or sets the prefix used for unlocking an item. The type description of the item is used as suffix.</p>
+            * @property [applyToPrefix=Apply to] - <p>Gets or sets the prefix used for apply to. The type description of the item is used as suffix.</p>
             * @property [labelPlaceholder=Enter a label] - <p>Gets or sets the placeholder to display when a label is empty.</p>
             * @property [headerTitle=Form Header] - <p>Gets or sets the header title.</p>
             * @property [sectionSwitch=Enable Sections] - <p>Gets or sets the label for the Sections switch.</p>

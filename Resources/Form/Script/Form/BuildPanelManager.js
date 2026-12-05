@@ -28,6 +28,7 @@ componyx.UI.form_modules.BuildPanelManager = class BuildPanelManager
         panelBar.events.onPostRender.priorityAdd(() =>
         {
             this.createBuildBlocks();
+            this.#initSavedBlocksPanel();
 
             if (this.form.navigatorPanelId && this.panelBar.panels.find(p => p.id === this.form.navigatorPanelId))
                 this.createNavigator();
@@ -73,7 +74,7 @@ componyx.UI.form_modules.BuildPanelManager = class BuildPanelManager
     createBuildBlock(buildBlock, panelContentEl)
     {
         let element = this.createBuildBlockElement(buildBlock, panelContentEl);
-        this.cf.createButton(element, this.form.getId(buildBlock, 'insert'), this.insertBuildBlockButtonId,
+        this.cf.createButton(element, this.form.getId(buildBlock, 'insert'), this.form.insertBuildBlockButtonId,
             {
                 hasIcon: true,
                 cssClassIcon: 'ico-plus',
@@ -82,6 +83,36 @@ componyx.UI.form_modules.BuildPanelManager = class BuildPanelManager
             });
 
         this.form.draggable.createDraggableField(buildBlock);
+    }
+
+    /**
+     * Adds a newly saved build block to the saved blocks panel.
+     * @param {componyx.UI.Form.BuildBlock} buildBlock - The saved build block, already added to form.buildBlocks.
+     */
+    addSavedBlock(buildBlock)
+    {
+        const panel = this.panelBar.panels.find(p => p.id === buildBlock.panelId);
+
+        buildBlock.id = ($lib.isEmpty(buildBlock.id)) ? `build_item_${this.form.buildBlocks.indexOf(buildBlock)}` : buildBlock.id; // same id pattern as createBuildBlocks
+        this.createBuildBlock(buildBlock, panel.contentElement);
+        this.form.renderChildren(); // render the insert button
+    }
+
+    /**
+     * Hides the saved blocks panel when block saving is disabled, otherwise sets the hint that is shown while the panel is empty (via CSS :empty).
+     * @private
+     */
+    #initSavedBlocksPanel()
+    {
+        const panel = this.panelBar.panels.find(p => p.id === this.form.savedBlocksPanelId);
+
+        if (!panel)
+            return;
+
+        if (this.form.allowBlockSaving)
+            panel.contentElement.setAttribute('data-placeholder', this.form.labels.savedBlocksEmptyHint);
+        else
+            this.panelBar.hidePanel(panel.id);
     }
 
     createBuildBlockElement(buildBlock, container)
@@ -179,7 +210,7 @@ componyx.UI.form_modules.BuildPanelManager = class BuildPanelManager
         if (!this.navigatorMenu || this.navigatorMenu.renderState !== $base.static.RenderState.RENDERED || this.#navigatorUpdateTimerId)
             return;
 
-        this.#navigatorItems.push({item, isRemoveField});
+        this.#navigatorItems.push({ item, isRemoveField });
         clearTimeout(this.#navigatorItemUpdateTimerId);
         this.#navigatorItemUpdateTimerId = setTimeout(() =>
         {
@@ -312,8 +343,6 @@ componyx.UI.form_modules.BuildPanelManager = class BuildPanelManager
 
         return itemList;
     }
-
-
 }
 
 export default componyx.UI.form_modules.BuildPanelManager;

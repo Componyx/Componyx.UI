@@ -1459,6 +1459,21 @@ componyx.UI.form_modules.Renderer = class Renderer
             $UI.store[this.form.getId(item, 'remove')].disable();
         }
 
+        if (this.form.allowBlockSaving && isFieldSet)
+        {
+            this.cf.createButton(menuEl, this.form.getId(item, 'save'), this.form.saveBlockButtonId,
+                {
+                    hasIcon: true,
+                    cssClassIcon: 'ico-disk',
+                    cssClass: this.getCssClass(this.classOption.SAVE),
+                    tooltip: this.labels.saveItemPrefix + typeLabel,
+                    command: this.form.saveAsBlock.bind(this.form, item)
+                });
+
+            if (isLocked) // saving copies the field set, so it is not allowed on or inside a locked field set
+                $UI.store[this.form.getId(item, 'save')].disable();
+        }
+
         if (!this.form.allowLocking || !isFieldSet || $lib.isEmpty(this.form.writerKey)) // locking requires a writer key
             return;
 

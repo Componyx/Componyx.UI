@@ -1385,6 +1385,22 @@
             content: var(--cui-ico-table-cells);
         }
 
+        & > .saved-blocks-panel
+        {
+            & > header > span.title::before
+            {
+                content: var(--cui-ico-disk);
+            }
+
+            & > .content:empty::before
+            {
+                content: attr(data-placeholder);
+                display: block;
+                font-style: italic;
+                pointer-events: none;
+            }
+        }
+
         & > .navigator-panel
         {
             & > header > span.title::before
