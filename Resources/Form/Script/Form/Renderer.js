@@ -1406,6 +1406,7 @@ componyx.UI.form_modules.Renderer = class Renderer
         const isFieldSet = item.type === 'FieldSet',
             isParentLocked = this.form.isLocked(item.parent),
             isLocked = isFieldSet && this.form.isLocked(item),
+            typeLabel = (isFieldSet) ? this.labels.fieldSet : this.labels.field,
             menuEl = $lib.element(item.element, '', '', '', { "class": this.getCssClass(this.classOption.BUILD_MENU) }),
             addAction = (item, clone) =>
             {
@@ -1429,6 +1430,7 @@ componyx.UI.form_modules.Renderer = class Renderer
                 hasIcon: true,
                 cssClassIcon: 'ico-bin',
                 cssClass: this.getCssClass(this.classOption.REMOVE),
+                tooltip: this.labels.removeItemPrefix + typeLabel,
                 command: (isFieldSet) ? this.form.removeFieldSet.bind(this.form, item, true) : this.form.removeField.bind(this.form, item, true)
             });
         this.cf.createButton(menuEl, this.form.getId(item, 'clone'), this.form.cloneFieldButtonId,
@@ -1436,6 +1438,7 @@ componyx.UI.form_modules.Renderer = class Renderer
                 hasIcon: true,
                 cssClassIcon: 'ico-copy',
                 cssClass: this.getCssClass(this.classOption.CLONE),
+                tooltip: this.labels.cloneItemPrefix + typeLabel,
                 command: addAction(item, true)
             });
         this.cf.createButton(menuEl, this.form.getId(item, 'add'), this.form.addFieldButtonId,
@@ -1443,6 +1446,7 @@ componyx.UI.form_modules.Renderer = class Renderer
                 hasIcon: true,
                 cssClassIcon: 'ico-plus',
                 cssClass: this.getCssClass(this.classOption.ADD),
+                tooltip: this.labels.addItemPrefix + typeLabel,
                 command: addAction(item, false)
             });
 
@@ -1463,7 +1467,7 @@ componyx.UI.form_modules.Renderer = class Renderer
                 hasIcon: true,
                 cssClass: this.getCssClass(this.classOption.LOCK),
                 command: this.form.toggleFieldSetLock.bind(this.form, item)
-            });
+            }); // the tooltip depends on the lock state and is set in #updateLockState
     }
 
     #createSelectable(item)
@@ -1875,25 +1879,33 @@ componyx.UI.form_modules.Renderer = class Renderer
         const button = $UI.store[this.form.getId(fieldSet, 'lock')],
             tooltipManager = this.form.tooltipManager,
             hasLock = !$lib.isEmpty(fieldSet.lockKey),
-            canToggle = !this.form.isLocked(fieldSet);
+            isLocked = this.form.isLocked(fieldSet);
 
         fieldSet.element.classList.toggle(this.getCssClass(this.classOption.LOCKED), hasLock);
 
-        if (canToggle && button.disabled) // after the render, so the render can't reset it
+        if (!isLocked && button.disabled)
             button.enable();
-        else if (!canToggle && !button.disabled)
+        else if (isLocked && !button.disabled)
             button.disable();
 
-        let tooltipId = null;
+        let tooltipId,
+            text;
 
-        if (!canToggle)
+        if (isLocked) // locked for this user: explain why the button is disabled
         {
             const keyLabel = this.labels['lockTooltip_' + fieldSet.lockKey];
-            tooltipId = (keyLabel) ? `lockTooltip_${fieldSet.lockKey}` : 'lockTooltip'; // the same id as the label: one template per text
-
-            if (!tooltipManager.hasTemplate(tooltipId))
-                tooltipManager.addTooltip(tooltipId, keyLabel || this.labels.lockTooltip);
+            tooltipId = (keyLabel) ? `lockTooltip_${fieldSet.lockKey}` : 'lockTooltip';
+            text = keyLabel || this.labels.lockTooltip;
         }
+        else // the button's action: lock or unlock
+        {
+            const prefixKey = (hasLock) ? 'unlockItemPrefix' : 'lockItemPrefix';
+            tooltipId = `${prefixKey}_${fieldSet.type}`;
+            text = this.labels[prefixKey] + this.labels.fieldSet;
+        }
+
+        if (!tooltipManager.hasTemplate(tooltipId)) // one template per text, shared by all lock buttons
+            tooltipManager.addTooltip(tooltipId, text);
 
         if (button.tooltipId !== tooltipId) // the button picks up a changed tooltip only when it renders
         {

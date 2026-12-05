@@ -83,7 +83,10 @@
     * @property {String} [newItemPrefix=New]                                                                 - Gets or sets the prefix used when a new type is created without a custom label.
     * @property {String} [addItemPrefix=Add]                                                                 - Gets or sets the prefix used for adding an item. The type description of the item is used as suffix.
     * @property {String} [removeItemPrefix=Remove]                                                           - Gets or sets the prefix used for removing an item. The type description of the item is used as suffix.
-    * @property {String} [applyToPrefix=Apply to]                                                            - Gets or sets the prefix used for apply to. The type description of the item is used as suffix.
+    * @property {String} [applyToItemPrefix=Apply to]                                                            - Gets or sets the prefix used for apply to. The type description of the item is used as suffix.
+    * @property {String} [cloneItemPrefix=Clone]                                                           - Gets or sets the prefix used for cloning an item. The type description of the item is used as suffix.
+    * @property {String} [lockItemPrefix=Lock]                                                               - Gets or sets the prefix used for locking an item. The type description of the item is used as suffix.
+    * @property {String} [unlockItemPrefix=Unlock]                                                           - Gets or sets the prefix used for unlocking an item. The type description of the item is used as suffix.
     * @property {String} [labelPlaceholder=Enter a label]                                                    - Gets or sets the placeholder to display when a label is empty.
     * @property {String} [headerTitle=Form Header]                                                           - Gets or sets the header title.
     * @property {String} [sectionSwitch=Enable Sections]                                                     - Gets or sets the label for the Sections switch.
@@ -467,6 +470,7 @@
                 REMOVE: 'remove',
                 CLONE: 'clone',
                 ADD: 'add',
+                LOCK: 'lock',
                 LOCKED: 'locked',
                 DISABLED: 'disabled',
                 INVISIBLE: 'invisible',
@@ -964,6 +968,9 @@
                 addItemPrefix: "Add ",
                 removeItemPrefix: "Remove ",
                 applyToItemPrefix: "Apply to ",
+                cloneItemPrefix: "Clone ",
+                lockItemPrefix: "Lock ",
+                unlockItemPrefix: "Unlock ",
                 labelPlaceholder: "Enter a label",
                 headerTitle: "Form Header",
                 sectionSwitch: "Enable Sections",
