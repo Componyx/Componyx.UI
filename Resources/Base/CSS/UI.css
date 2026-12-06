@@ -67,6 +67,7 @@
     --cui-ico-divider: '\e92a';
     --cui-ico-folder-closed: '\e92b';
     --cui-ico-pie-chart: '\e92d';
+    --cui-ico-sigma: '\f001';
 }
 
 .spinner, .spinner-l
@@ -256,6 +257,7 @@
 .ico-divider::before { content: var(--cui-ico-divider); }
 .ico-folder-closed::before { content: var(--cui-ico-folder-closed); }
 .ico-pie-chart::before { content: var(--cui-ico-pie-chart); }
+.ico-sigma::before { content: var(--cui-ico-sigma); }
 
 
 .hidden
