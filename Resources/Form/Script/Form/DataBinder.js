@@ -85,7 +85,7 @@ componyx.UI.form_modules.DataBinder = class DataBinder
         return false;
     }
 
-    postDataBind(item, element, model, value)
+    async postDataBind(item, element, model, value)
     {
         if (!this.form.contains(element) || this.form.isBuildMode())
             return;
@@ -101,7 +101,8 @@ componyx.UI.form_modules.DataBinder = class DataBinder
         }
 
         this.form.ruleEngine.updateRuleDrivenState(field, 'value', value, true);
-        this.form.ruleEngine.applyRules(field);
+        await this.form.ruleEngine.applyRules(field);
+        this.form.events.onFieldChange.fire(this.form, { field, value });
     }
 
     /**

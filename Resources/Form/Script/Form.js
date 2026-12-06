@@ -159,6 +159,14 @@
     * @property {String} [fieldOptionValueHeader=Value]                                                      - Gets or sets the label for the value header of a field-option.
     * @property {String} [fieldOptionSelectedHeader=Selected]                                                - Gets or sets the label for the selected header of a field-option.
     * @property {String} [fieldOptionDisabledHeader=Disabled]                                                - Gets or sets the label for the disabled header of a field-option.
+    * @property {String} [fieldOptionScoreHeader=Score]                                                      - Gets or sets the label for the score header of a field-option.
+    * @property {String} [scoreFieldLabel=Label]                                                             - Gets or sets the label for the label setting in the Score configuration panel.
+    * @property {String} [scoreRanges=Score Ranges]                                                          - Gets or sets the label for the score ranges setting in the Score configuration panel.
+    * @property {String} [scoreRange=Score Range]                                                            - Gets or sets the label for a score range, used as placeholder suffix for a new score range.
+    * @property {String} [scoreRangeFromHeader=From]                                                         - Gets or sets the label for the from header of a score range.
+    * @property {String} [scoreRangeLabelHeader=Label]                                                       - Gets or sets the label for the label header of a score range.
+    * @property {String} [scoreRangeBackgroundHeader=Background]                                             - Gets or sets the label for the background color header of a score range.
+    * @property {String} [scoreRangeColorHeader=Text]                                                        - Gets or sets the label for the text color header of a score range.
     * @property {String} [dataSourceId=Data Source ID]                                                       - Gets or sets the label for the data source id setting in the Field Options configuration panel.
     * @property {String} [dataSourcePreview=Data Source Preview]                                             - Gets or sets the label for the data source preview setting in the Field Options configuration panel.
     *
@@ -224,6 +232,12 @@
     * @property {String} [operator_disabled=Disabled]                                                        - Gets or sets the label for the disabled operator.
     * @property {String} [operator_required=Required]                                                        - Gets or sets the label for the required operator.
     * @property {String} [operator_optional=Optional]                                                        - Gets or sets the label for the optional operator.
+    * @property {String} [operator_score_equal=Score =]                                                      - Gets or sets the label for the score equal operator.
+    * @property {String} [operator_score_not_equal=Score ≠]                                                  - Gets or sets the label for the score not equal operator.
+    * @property {String} [operator_score_greater_than=Score >]                                               - Gets or sets the label for the score greater than operator.
+    * @property {String} [operator_score_greater_than_or_equal=Score ≥]                                      - Gets or sets the label for the score greater than or equal operator.
+    * @property {String} [operator_score_less_than=Score <]                                                  - Gets or sets the label for the score less than operator.
+    * @property {String} [operator_score_less_than_or_equal=Score ≤]                                         - Gets or sets the label for the score less than or equal operator.
     *
     * @property {String} [trigger_always=Always]                                                             - Gets or sets the label for the always rule case trigger.
     * @property {String} [trigger_change=On Field Change]                                                    - Gets or sets the label for the change rule case trigger.
@@ -281,6 +295,7 @@
     * @property {String} [signaturePad=Signature Pad]                                                        - Gets or sets the label for the friendly name when the field input type is a SignaturePad component.
     * @property {String} [contentField=Content]                                                              - Gets or sets the label for the friendly name when the field type is a Content field.
     * @property {String} [spacerField=Spacer]                                                                - Gets or sets the label for the friendly name when the field type is a Spacer field.
+    * @property {String} [scoreField=Score]                                                                  - Gets or sets the label for the friendly name when the field type is a Score field.
     *
     * @property {String} [multiSelect=Enable Multi-Selection]                                                - Gets or sets the label for the multiSelect setting in the ComboBox configuration panel.
     * @property {String} [multiSelectTagging=Selections as Tags]                                             - Gets or sets the label for the multiSelectTagging setting in the ComboBox configuration panel.
@@ -361,6 +376,7 @@
     * @property {String} [configPanel_field=Field Configuration]                                             - Gets or sets the label for the title of the Field config-panel.
     * @property {String} [configPanel_content=Content Field Configuration]                                   - Gets or sets the label for the title of the Content config-panel.
     * @property {String} [configPanel_spacer=Spacer Field Configuration]                                     - Gets or sets the label for the title of the Spacer config-panel.
+    * @property {String} [configPanel_score=Score Field Configuration]                                       - Gets or sets the label for the title of the Score config-panel.
     * @property {String} [configPanel_fieldOptions=Field Options]                                            - Gets or sets the label for the title of the Field Options config-panel.
     * @property {String} [configPanel_validation=Validation Rules]                                           - Gets or sets the label for the title of the Validation Rules config-panel.
     * @property {String} [configPanel_rules=Conditional Rules]                                               - Gets or sets the label for the title of the Conditional Rules config-panel.
@@ -527,6 +543,7 @@
                 FIELD_OPTIONS_ITEM: 'option-item',
                 FIELD_OPTIONS_ITEM_NEW: 'option-new',
                 FIELD_OPTIONS_ITEM_GHOST: 'option-item-ghost',
+                FIELD_OPTIONS_SCORE: 'score',
                 ALLOWED_LIST: 'allowed-list',
                 REPEATABLE: 'repeatable',
                 REPEAT_ADD: 'repeat-add',
@@ -534,6 +551,9 @@
                 EMPTY: 'empty',
                 FIELD_TOOLTIP: 'tooltip field-tooltip',
                 SPACER: 'spacer',
+                SCORE_BOX: 'score-box',
+                SCORE_VALUE: 'score-value',
+                SCORE_LABEL: 'score-label',
                 CONTENT: 'content',
                 DIVIDER: 'divider',
                 COMBOBOX_VAL_COMPARE_OPERATOR: 'val-compare-operator',
@@ -580,7 +600,7 @@
             this.#typeGroups = {
                 group: ['Section', this.#blockType.getName(this.#blockType.FIELD_SET)],
                 input: [this.#blockType.getName(this.#blockType.FIELD)],
-                content: [this.#blockType.getName(this.#blockType.CONTENT_FIELD), this.#blockType.getName(this.#blockType.SPACER_FIELD)]
+                content: [this.#blockType.getName(this.#blockType.CONTENT_FIELD), this.#blockType.getName(this.#blockType.SPACER_FIELD), this.#blockType.getName(this.#blockType.SCORE_FIELD)]
             };
 
             /**
@@ -595,6 +615,7 @@
              * @property {string[]} FieldPanel - Template tags for the Field configuration panel: 'name', 'labelDisplay', 'placeholder', 'tooltip', 'value', 'role', 'width', 'required', 'lineBreak', 'visible', 'disabled', 'readOnly'.
              * @property {string[]} ContentFieldPanel - Template tags for the ContentField configuration panel: 'width', 'margin', 'padding', 'borderWidth', 'borderRadius', 'borderColor', 'backgroundColor', 'lineBreak', 'visible'.
              * @property {string[]} SpacerFieldPanel - Template tags for the SpacerField configuration panel: 'showDivider', 'height'.
+             * @property {string[]} ScoreFieldPanel - Template tags for the ScoreField configuration panel: 'label', 'tooltip', 'width', 'scoreRanges', 'lineBreak', 'visible'.
              * @property {string[]} FieldOptionsPanel - Template tags for the FieldOptions panel: 'optionsType', 'dataSourceId', 'dataSourcePreview', 'inlineOptions', 'optionWidth', 'options'.
              * @property {string[]} ComponentPanel_MaskedTextBox - Template tags for the MaskedTextBox component panel: 'mask', 'value', 'allowedCharacters'.
              * @property {string[]} ComponentPanel_NumericBox - Template tags for the NumericBox component panel: 'precision', 'value', 'minValue', 'maxValue'.
@@ -612,6 +633,7 @@
                 FieldPanel: ['name', 'labelDisplay', 'placeholder', 'tooltip', 'value', 'role', 'width', 'required', 'lineBreak', 'visible', 'disabled', 'readOnly'],
                 ContentFieldPanel: ['width', 'margin', 'padding', 'borderWidth', 'borderRadius', 'borderColor', 'backgroundColor', 'lineBreak', 'visible'],
                 SpacerFieldPanel: ['showDivider', 'height'],
+                ScoreFieldPanel: ['label', 'tooltip', 'width', 'scoreRanges', 'lineBreak', 'visible'],
                 FieldOptionsPanel: ['optionsType', 'dataSourceId', 'dataSourcePreview', 'inlineOptions', 'optionWidth', 'options'],
                 ComponentPanel_MaskedTextBox: ['mask', 'value', 'allowedCharacters'],
                 ComponentPanel_NumericBox: ['precision', 'value', 'minValue', 'maxValue'],
@@ -686,15 +708,20 @@
             */
             this.hasDataBindRootContext = false;
 
-            /** Gets or sets a value indicating whether the locking feature is enabled. When enabled, in build-mode locked field sets can only be changed by users with the lock key (as writerKey or in accessKeys), and users with a writerKey can lock field sets. When disabled all lock keys are ignored.
+            /** Gets or sets a value indicating whether the locking feature is enabled. When enabled, in build-mode locked field sets can only be changed by users with the lock key (as writerKey or in accessKeys) and users with a writerKey can lock field sets. When disabled all lock keys are ignored.
              * @type {boolean}
              */
-            this.allowLocking = false;
+            this.locking = false;
 
-            /** Gets or sets a value indicating whether field sets can be saved as reusable build blocks in build-mode. Saved blocks are shown in the panel set by savedBlocksPanelId. Store them via the onSaveBlock event and pass them back in buildBlocks to load them again.
+            /** Gets or sets a value indicating whether the block saving feature is enabled. When enabled, field sets can be saved as reusable build blocks in build-mode. Saved blocks are shown in the panel set by savedBlocksPanelId. Store them via the onSaveBlock event and pass them back in buildBlocks to load them again.
              * @type {boolean}
              */
-            this.allowBlockSaving = false;
+            this.blockSaving = false;
+
+            /** Gets or sets a value indicating whether the scoring feature is enabled. When enabled, scores can be set on field options and used in rules in build-mode, and score fields are shown. When disabled, score fields are hidden, but scores are still calculated and used by rules.
+             * @type {boolean}
+             */
+            this.scoring = false;
 
             /** Gets or sets the array of nested field sets. Sections group FieldSets (cannot contain fields) while FieldSets directly contain fields, ensuring every field is always within a FieldSet.
             * @type {Array<componyx.UI.Form.Section|componyx.UI.Form.FieldSet>} 
@@ -773,6 +800,11 @@
                     id: 'SpacerFieldPanel',
                     cssClass: 'spacer-field-panel',
                     title: ':configPanel_spacer'
+                },
+                {
+                    id: 'ScoreFieldPanel',
+                    cssClass: 'score-field-panel',
+                    title: ':configPanel_score'
                 },
                 {
                     id: 'FieldOptionsPanel',
@@ -903,6 +935,13 @@
                     label: ':spacerField',
                     cssClass: 'spacer-field',
                     cssClassIcon: 'ico-divider',
+                    panelId: 'Content'
+                }),
+                new Form.BuildBlock({
+                    blockType: Form.BlockTypeOption.SCORE_FIELD,
+                    label: ':scoreField',
+                    cssClass: 'score-field',
+                    cssClassIcon: 'ico-sigma',
                     panelId: 'Content'
                 })];
 
@@ -1060,6 +1099,14 @@
                 fieldOptionValueHeader: "Value",
                 fieldOptionSelectedHeader: "Selected",
                 fieldOptionDisabledHeader: "Disabled",
+                fieldOptionScoreHeader: "Score",
+                scoreFieldLabel: "Label",
+                scoreRanges: "Score Ranges",
+                scoreRange: "Score Range",
+                scoreRangeFromHeader: "From",
+                scoreRangeLabelHeader: "Label",
+                scoreRangeBackgroundHeader: "Background",
+                scoreRangeColorHeader: "Text",
                 dataSource: "Data Source",
                 dataSourcePreview: "Data Source Preview",
 
@@ -1130,6 +1177,12 @@
                 operator_disabled: "Disabled",
                 operator_required: "Required",
                 operator_optional: "Optional",
+                operator_score_equal: "Score =",
+                operator_score_not_equal: "Score ≠",
+                operator_score_greater_than: "Score >",
+                operator_score_greater_than_or_equal: "Score ≥",
+                operator_score_less_than: "Score <",
+                operator_score_less_than_or_equal: "Score ≤",
 
                 trigger_always: "Always",
                 trigger_change: "On Field Change",
@@ -1187,6 +1240,7 @@
                 editor: "Editor",
                 contentField: "Content",
                 spacerField: "Spacer",
+                scoreField: "Score",
 
                 multiSelect: "Enable Multi-Selection",
                 multiSelectTagging: "Selections as Tags",
@@ -1266,6 +1320,7 @@
                 configPanel_field: "Field Configuration",
                 configPanel_content: "Content Field Configuration",
                 configPanel_spacer: "Spacer Field Configuration",
+                configPanel_score: "Score Field Configuration",
                 configPanel_fieldOptions: "Field Options",
                 configPanel_validation: "Validation Rules",
                 configPanel_rules: "Conditional Rules",
@@ -1325,7 +1380,7 @@
             this.navigatorPanelId = 'Navigator';
 
             /**
-             * Gets or sets the panel id in the build panels for the saved blocks. The panel is hidden when allowBlockSaving is disabled.
+             * Gets or sets the panel id in the build panels for the saved blocks. The panel is hidden when blockSaving is disabled.
              * @type {String}
              */
             this.savedBlocksPanelId = 'SavedBlocks';
@@ -1406,6 +1461,12 @@
             this.removeFieldOptionButtonId = null;
 
             /**
+             * Gets or sets the id of the component from which the settings are cloned for the remove Score Range button (inside the Score configuration panel).
+             * @type {string}
+             */
+            this.removeScoreRangeButtonId = null;
+
+            /**
              * Gets or sets the id of the component from which the settings are cloned for the lock FieldSet button (inside the FieldSet action-menu).
              * @type {string}
              */
@@ -1478,6 +1539,12 @@
             this.fieldOptionWidthComboBoxId = null;
 
             /**
+             * Gets or sets the id of the component from which the settings are cloned for the score numeric-box of a field option (inside the FieldOptions configuration panel).
+             * @type {string}
+             */
+            this.fieldOptionScoreNumericBoxId = null;
+
+            /**
              * Gets or sets the id of the component from which the settings are cloned for more settings button (inside the Field configuration panel).
              * @type {string}
              */
@@ -1518,6 +1585,12 @@
              * @type {string}
              */
             this.maxRepeatsNumericBoxId = null;
+
+            /**
+             * Gets or sets the id of the component from which the settings are cloned for the from numeric-box of a score range (inside the Score configuration panel).
+             * @type {string}
+             */
+            this.scoreRangeFromNumericBoxId = null;
 
             /**
              * Gets or sets the id of the component from which the settings are cloned for the min length numeric-box (inside the Validation configuration panel).
@@ -1754,6 +1827,12 @@
             this.backgroundColorButtonId = null;
 
             /**
+             * Gets or sets the id of the component from which the settings are cloned for the background and text color-buttons of a score range (inside the Score configuration panel).
+             * @type {string}
+             */
+            this.scoreRangeColorButtonId = null;
+
+            /**
              * Gets or sets the id of the component from which the settings are cloned for the content field editor (Content Fields in Build Mode).
              * @type {string}
              */
@@ -1922,70 +2001,7 @@
              */
             this.validationManager = null;
 
-            /**
-            * @typedef {Object} componyx.UI.Form.FieldSetEventArgs
-            * @property {componyx.UI.Form.Field} fieldSet - The fieldset instance. Use `fieldSet.element` to access the fieldset's root element.
-            */
-
-            /**
-             * @typedef {Object} componyx.UI.Form.FieldEventArgs
-             * @property {componyx.UI.Form.Field} field - The field instance. Use `field.element` to access the field's root element.
-             * @property {componyx.UI.Form.FieldOption} [option] - The optional field option, only available for `onRenderEditFieldOption`.
-             */
-
-            /**
-             * @typedef {Object} componyx.UI.Form.DropFieldEventArgs
-             * @property {componyx.UI.Form.Item} item - The dropped field or fieldSet.
-             */
-
-            /**
-             * @typedef {Object} componyx.UI.Form.SelectFieldSetEventArgs
-             * @property {componyx.UI.Form.FieldSet} fieldSet - The selected fieldSet.
-             */
-
-            /**
-             * @typedef {Object} componyx.UI.Form.SelectFieldEventArgs
-             * @property {componyx.UI.Form.Field} field - The selected field.
-             */
-
-            /**
-             * @typedef {Object} componyx.UI.Form.CreateSanitizerEventArgs
-             * @property {componyx.base_modules.Sanitizer} sanitizer - The created sanitizer class instance.
-             */
-
-            /**
-             * @typedef {Object} componyx.UI.Form.BaseEventArgs
-             * // empty additional fields besides form instance
-             */
-
-            /**
-             * @typedef {Object} componyx.UI.Form.SubmitEventArgs
-             * @property {Object} values - The submitted form values.
-             * @property {Object} result - The submit result. 
-             * Custom onSubmit handler(s) must set `result.error` and `result.success` ONLY if the onSubmitEndpoint is not configured.
-             * If the default endpoint is used, these flags are set automatically and handlers can safely ignore them.
-             * @property {boolean} [result.error] - A value indicating if an exception was thrown.
-             * @property {boolean} [result.success] - A value indicating if the completed action returned true (success) or false.
-             */
-
-            /**
-            * @typedef {Object} componyx.UI.Form.SaveEventArgs
-            * @property {Object} result - The save result.
-            * Custom onSave handler(s) must set `result.error` and `result.success` ONLY if the onSaveEndpoint is not configured.
-            * If the default endpoint is used, these flags are set automatically and handlers can safely ignore them.
-            * @property {boolean} [result.error] - A value indicating if an exception was thrown.
-            * @property {boolean} [result.success] - A value indicating if the completed action returned true (success) or false.
-            */
-
-            /**
-            * @typedef {Object} componyx.UI.Form.SaveBlockEventArgs
-            * @property {componyx.UI.Form.BuildBlock} buildBlock - The saved build block, with the copied field set in buildBlock.fieldSet. Store it and pass it back in buildBlocks to load it again. Its icon (cssClassIcon) and cssClass can be changed here before it is added to the panel.
-            * @property {Object} result - The save result. Set `result.success` to false to reject the block, for example when the name already exists in your storage.
-            * @property {boolean} [result.error] - A value indicating if an exception was thrown. The block is not added.
-            * @property {boolean} [result.success] - A value indicating if the block was saved. When false, the save dialog opens again.
-            * @property {string} [result.message] - The message shown in the save dialog when the block is rejected.
-            */
-
+            // Event related typedefs
             /**
              * Callback for fieldset events.
              * @typedef {function} componyx.UI.Form.FieldSetEventHandler
@@ -2057,6 +2073,84 @@
              */
 
             /**
+            * Callback for field change events.
+            * @typedef {function} componyx.UI.Form.FieldChangeEventHandler
+            * @param {componyx.UI.Form} form - The form instance firing the event.
+            * @param {componyx.UI.Form.FieldChangeEventArgs} eventArgs - The event details.
+            */
+
+            /**
+            * @typedef {Object} componyx.UI.Form.FieldSetEventArgs
+            * @property {componyx.UI.Form.Field} fieldSet - The fieldset instance. Use `fieldSet.element` to access the fieldset's root element.
+            */
+
+            /**
+             * @typedef {Object} componyx.UI.Form.FieldEventArgs
+             * @property {componyx.UI.Form.Field} field - The field instance. Use `field.element` to access the field's root element.
+             * @property {componyx.UI.Form.FieldOption} [option] - The optional field option, only available for `onRenderEditFieldOption`.
+             */
+
+            /**
+             * @typedef {Object} componyx.UI.Form.DropFieldEventArgs
+             * @property {componyx.UI.Form.Item} item - The dropped field or fieldSet.
+             */
+
+            /**
+             * @typedef {Object} componyx.UI.Form.SelectFieldSetEventArgs
+             * @property {componyx.UI.Form.FieldSet} fieldSet - The selected fieldSet.
+             */
+
+            /**
+             * @typedef {Object} componyx.UI.Form.SelectFieldEventArgs
+             * @property {componyx.UI.Form.Field} field - The selected field.
+             */
+
+            /**
+             * @typedef {Object} componyx.UI.Form.CreateSanitizerEventArgs
+             * @property {componyx.base_modules.Sanitizer} sanitizer - The created sanitizer class instance.
+             */
+
+            /**
+             * @typedef {Object} componyx.UI.Form.BaseEventArgs
+             * // empty additional fields besides form instance
+             */
+
+            /**
+             * @typedef {Object} componyx.UI.Form.SubmitEventArgs
+             * @property {Object} values - The submitted form values.
+             * @property {number|null} score - The total score of the active fields, or null when no selected option has a score.
+             * @property {Object} result - The submit result. 
+             * Custom onSubmit handler(s) must set `result.error` and `result.success` ONLY if the onSubmitEndpoint is not configured.
+             * If the default endpoint is used, these flags are set automatically and handlers can safely ignore them.
+             * @property {boolean} [result.error] - A value indicating if an exception was thrown.
+             * @property {boolean} [result.success] - A value indicating if the completed action returned true (success) or false.
+             */
+
+            /**
+            * @typedef {Object} componyx.UI.Form.SaveEventArgs
+            * @property {Object} result - The save result.
+            * Custom onSave handler(s) must set `result.error` and `result.success` ONLY if the onSaveEndpoint is not configured.
+            * If the default endpoint is used, these flags are set automatically and handlers can safely ignore them.
+            * @property {boolean} [result.error] - A value indicating if an exception was thrown.
+            * @property {boolean} [result.success] - A value indicating if the completed action returned true (success) or false.
+            */
+
+            /**
+            * @typedef {Object} componyx.UI.Form.SaveBlockEventArgs
+            * @property {componyx.UI.Form.BuildBlock} buildBlock - The saved build block, with the copied field set in buildBlock.fieldSet. Store it and pass it back in buildBlocks to load it again. Its icon (cssClassIcon) and cssClass can be changed here before it is added to the panel.
+            * @property {Object} result - The save result. Set `result.success` to false to reject the block, for example when the name already exists in your storage.
+            * @property {boolean} [result.error] - A value indicating if an exception was thrown. The block is not added.
+            * @property {boolean} [result.success] - A value indicating if the block was saved. When false, the save dialog opens again.
+            * @property {string} [result.message] - The message shown in the save dialog when the block is rejected.
+            */
+
+            /**
+            * @typedef {Object} componyx.UI.Form.FieldChangeEventArgs
+            * @property {componyx.UI.Form.Field} field - The field whose value changed.
+            * @property {any} value - The new value of the field.
+            */
+
+            /**
              * @class
              * @augments componyx.UI.base.Events
              * @memberof componyx.UI.Form
@@ -2076,6 +2170,7 @@
              * @property {componyx.UI.base.Event} onSubmit - Fires when the form values are submitted. @see {@link componyx.UI.Form.SubmitEventHandler}
              * @property {componyx.UI.base.Event} onSubmitCanceled - Fires when the form submit is canceled because of the rule case cancel submit action. @see {@link componyx.UI.Form.SubmitEventHandler}
              * @property {componyx.UI.base.Event} onEndForm - Fires when the form end action is executed. @see {@link componyx.UI.Form.BaseEventHandler}
+             * @property {componyx.UI.base.Event} onFieldChange - Fires when the user changes a field value, after the rules for that change are executed. @see {@link componyx.UI.Form.FieldChangeEventHandler}
              * @see {@link componyx.UI.base.Events}
              */
             function FormEvents(events)
@@ -2097,6 +2192,7 @@
                 this.onSubmit = $base.static.createEvent('onSubmit');
                 this.onSubmitCanceled = $base.static.createEvent('onSubmitCanceled');
                 this.onEndForm = $base.static.createEvent('onEndForm');
+                this.onFieldChange = $base.static.createEvent('onFieldChange');
             };
 
             /**
@@ -2406,6 +2502,59 @@
         }
 
         /**
+         * Gets the score of a field: the sum of the scores of its selected options, rounded to 2 decimals.
+         * @param {componyx.UI.Form.Field} field The field.
+         * @returns {number|null} The score, or null when no option is selected or none of the options has a score.
+         */
+        getFieldScore(field)
+        {
+            const options = field.options || [];
+
+            if (!options.some(option => option.score !== null && option.score !== undefined)) // no scoring on this field
+                return null;
+
+            const modelValue = this.dataBinder.getModelValue(field);
+            let selectedOptions;
+
+            if (Array.isArray(modelValue)) // checkbox, switch or multi-select combo-box
+                selectedOptions = options.filter(option => modelValue.includes(option.value));
+            else if (!$lib.isEmpty(modelValue)) // radio or single-select combo-box
+                selectedOptions = options.filter(option => option.value === modelValue);
+            else // options with their own name or binding key hold their own value
+                selectedOptions = options.filter(option => (option.name || option.bindingKey) && !!this.dataBinder.getModelValue(option));
+
+            if (selectedOptions.length === 0)
+                return null;
+
+            const total = selectedOptions.reduce((sum, option) => sum + (option.score || 0), 0);
+            return Math.round(total * 100) / 100;
+        }
+
+        /**
+         * Gets the total score of the form: the sum of the field scores of all active fields, rounded to 2 decimals. Hidden fields are left out, and disabled fields unless includeDisabledFields is set.
+         * @returns {number|null} The total score, or null when no field has a score.
+         */
+        getScore()
+        {
+            const inactiveIds = this.getInactiveIds();
+            let total = null;
+
+            for (const field of this.getFields())
+            {
+                if (inactiveIds.hidden.has(field.id) || (!this.includeDisabledFields && inactiveIds.disabled.has(field.id)))
+                    continue;
+
+                const fieldScore = this.getFieldScore(field);
+
+                if (fieldScore !== null)
+                    total = (total || 0) + fieldScore;
+            }
+
+            return (total === null) ? null : Math.round(total * 100) / 100;
+        }
+
+
+        /**
          * Gets a copy of the values of all active fields. Every active field has a key (null when empty).
          * Hidden fields and disabled fields are left out.
          * @param {Boolean} [includeDisabled=false] A value indicating whether disabled fields are included.
@@ -2595,6 +2744,21 @@
         setSpacerFieldPanel(content)
         {
             this.addTemplate('SpacerFieldPanel', content, false);
+        }
+
+        /** 
+        * Sets the ScoreFieldPanel template. The template supports the below listed interpolations.
+        * - {label}
+        * - {tooltip}
+        * - {width}
+        * - {scoreRanges}
+        * - {lineBreak}
+        * - {visible}
+        * @param {HTMLElement|HTMLElement[]|DocumentFragment|String} content The HTML template.
+        */
+        setScoreFieldPanel(content)
+        {
+            this.addTemplate('ScoreFieldPanel', content, false);
         }
 
         /** 
@@ -3386,7 +3550,7 @@
             if (hasRules)
                 this.validationManager.validator.validate(this, true);
 
-            this.ruleEngine.initRules(caseTrigger);
+            this.ruleEngine.initRules(caseTrigger).then(() => this.renderer.updateScoreFields()); // rules can hide fields, which changes the score
 
             if (this.isViewMode())
                 this.submitButton?.hide();
@@ -3679,7 +3843,7 @@
          */
         saveAsBlock(fieldSet)
         {
-            if (!this.allowBlockSaving || this.isLocked(fieldSet)) // a locked field set can't be copied, the save button is disabled for this user
+            if (!this.blockSaving || this.isLocked(fieldSet)) // a locked field set can't be copied, the save button is disabled for this user
                 return;
 
             this.#showSaveBlockDialog(fieldSet);
@@ -4288,13 +4452,13 @@
         }
 
         /**
-         * Gets a value indicating whether the field set is locked for the current user: the item itself, or one of its parent field sets, carries a lock key the user has no access to. Always false when allowLocking is disabled.
+         * Gets a value indicating whether the field set is locked for the current user: the item itself, or one of its parent field sets, carries a lock key the user has no access to. Always false when locking is disabled.
          * @param {componyx.UI.Form.FieldSet} fieldSet - The field set to check.
          * @returns {boolean} True if the item can't be changed by the current user.
          */
         isLocked(fieldSet)
         {
-            if (!this.allowLocking) // locking feature is off, lock keys are ignored
+            if (!this.locking) // locking feature is off, lock keys are ignored
                 return false;
 
             for (let current = fieldSet; current; current = current.parent)
@@ -4491,7 +4655,7 @@
                 panelBar = manager.panelBar,
                 optionsPanel = (field.inputType == Form.InputTypeOption.CHECKBOX || field.inputType == Form.InputTypeOption.RADIO || field.inputType == Form.InputTypeOption.SWITCH || field.inputType == Form.InputTypeOption.COMBOBOX),
                 componentPanel = (field.inputType >= Form.InputTypeOption.MASKEDTEXTBOX && field.inputType !== Form.InputTypeOption.SIGNATUREPAD),
-                validationPanel = (field.inputType != Form.InputTypeOption.RADIO && field.inputType != Form.InputTypeOption.FILEUPLOAD && field.inputType != Form.InputTypeOption.SIGNATUREPAD),
+                validationPanel = this.isInputField(field.type) && (field.inputType != Form.InputTypeOption.RADIO && field.inputType != Form.InputTypeOption.FILEUPLOAD && field.inputType != Form.InputTypeOption.SIGNATUREPAD),
                 fieldPanelName = field.type + 'Panel',
                 labelInput = field.element.querySelector(`label > input`),
                 doc = this.ownerDocument || document;
@@ -4532,7 +4696,7 @@
                 if (labelInput)
                     this.dataBinder.bindProperty(field, labelInput);
 
-                ['Field', 'ContentField', 'SpacerField'].forEach(name => fieldPanelName !== name + 'Panel' && panelBar.hidePanel(name + 'Panel'));
+                ['Field', 'ContentField', 'SpacerField', 'ScoreField'].forEach(name => fieldPanelName !== name + 'Panel' && panelBar.hidePanel(name + 'Panel'));
                 manager.renderFieldTypePanel(field);
 
                 if (validationPanel)
@@ -4855,7 +5019,7 @@
             if (!result)
                 result = { error: false, success: true };
 
-            await this.events.onSubmit.fire(this, { values, result });
+            await this.events.onSubmit.fire(this, { values, score: this.getScore(), result });
 
             if (!this.renderState) // component was destroyed after submit
                 return;
@@ -5104,6 +5268,7 @@
             this.#setDefaultTemplate('FieldPanel');
             this.#setDefaultTemplate('ContentFieldPanel');
             this.#setDefaultTemplate('SpacerFieldPanel');
+            this.#setDefaultTemplate('ScoreFieldPanel');
             this.#setDefaultTemplate('FieldOptionsPanel');
             this.#setDefaultTemplate('ValidationPanel');
 
@@ -5357,7 +5522,8 @@
                                 const buildBlock = this.buildBlocks.find(b =>
                                     (field.type === 'Field' && b.blockType === Form.BlockTypeOption.FIELD && b.inputType === field.inputType) ||
                                     (field.type === 'ContentField' && b.blockType === Form.BlockTypeOption.CONTENT_FIELD) ||
-                                    (field.type === 'SpacerField' && b.blockType === Form.BlockTypeOption.SPACER_FIELD)
+                                    (field.type === 'SpacerField' && b.blockType === Form.BlockTypeOption.SPACER_FIELD) ||
+                                    (field.type === 'ScoreField' && b.blockType === Form.BlockTypeOption.SCORE_FIELD)
                                 );
 
                                 if (buildBlock)
@@ -5477,6 +5643,7 @@
     Form.RuleCaseRunVisibilityOption = Types.RuleCaseRunVisibilityOption;
     Form.RuleComparisonOperatorOption = Types.RuleComparisonOperatorOption;
     Form.RuleUnaryOperators = Types.RuleUnaryOperators;
+    Form.RuleScoreOperators = Types.RuleScoreOperators;
     Form.FieldRole = Types.FieldRole;
     Form.ServerEndpoint = Types.ServerEndpoint;
     Form.DataSource = Types.DataSource;
@@ -5487,6 +5654,8 @@
     Form.FieldOption = Types.FieldOption;
     Form.ContentField = Types.ContentField;
     Form.SpacerField = Types.SpacerField;
+    Form.ScoreField = Types.ScoreField;
+    Form.ScoreRange = Types.ScoreRange;
     Form.ComponentSettings = Types.ComponentSettings;
     Form.ValidationSettings = Types.ValidationSettings;
     Form.Command = Types.Command;

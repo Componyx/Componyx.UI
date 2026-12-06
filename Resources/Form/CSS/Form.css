@@ -684,6 +684,25 @@
             }
         }
 
+        & .form-field.score-field .score-box
+        {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.5em;
+            padding: 0.25em 0.75em;
+            border-radius: 4px;
+
+            & > .score-value
+            {
+                font-weight: bold;
+            }
+
+            & > .score-label:empty
+            {
+                display: none;
+            }
+        }
+
         & .form-field > .drag-handle
         {
             position: absolute;
@@ -1223,30 +1242,35 @@
             width: 100%;
             gap: 2px;
             font-size: 0.8rem;
-        }
 
-        & .option-header,
-        & .option-item
-        {
-            display: grid;
-            position: relative;
-            grid-template-columns: 32px 2fr 2fr 1fr 1fr 32px;
-            align-items: center;
-
-            & > div
+            & > .option-header,
+            & > .option-item
             {
-                padding: 4px;
-                vertical-align: middle;
+                display: grid;
+                position: relative;
+                grid-template-columns: 32px 2fr 2fr 1fr 1fr 32px;
+                align-items: center;
 
-                &:first-child,
-                &:last-child
+                & > div
                 {
-                    width: 32px;
+                    padding: 4px;
+                    vertical-align: middle;
+
+                    &:first-child,
+                    &:last-child
+                    {
+                        width: 32px;
+                    }
                 }
             }
-        }
 
-            & .option-header > div
+            &.score > .option-header,
+            &.score > .option-item
+            {
+                grid-template-columns: 32px 2fr 2fr 1fr 1fr 1fr 32px;
+            }
+
+            & > .option-header > div
             {
                 font-weight: bold;
                 text-align: left;
@@ -1255,40 +1279,41 @@
                 text-overflow: ellipsis;
             }
 
-        & .option-item
-        {
-            border-top-style: solid;
-            border-radius: 0;
-            padding: 2px 0;
-
-            & > div
+            & > .option-item
             {
-                & input[type="text"]
-                {
-                    width: 100%;
-                    box-sizing: border-box;
-                    padding: 4px;
-                    min-width: 0;
-                }
+                border-top-style: solid;
+                border-radius: 0;
+                padding: 2px 0;
 
-                & input[type="checkbox"],
-                & input[type="radio"]
+                & > div
                 {
-                    display: block;
-                    margin: 0 auto;
-                }
+                    & input[type="text"]
+                    {
+                        width: 100%;
+                        box-sizing: border-box;
+                        padding: 4px;
+                        min-width: 0;
+                    }
 
-                &:last-child
-                {
-                    text-align: center;
-                    padding: 4px;
+                    & input[type="checkbox"],
+                    & input[type="radio"]
+                    {
+                        display: block;
+                        margin: 0 auto;
+                    }
+
+                    &:last-child
+                    {
+                        text-align: center;
+                        padding: 4px;
+                    }
                 }
             }
-        }
 
-        & .option-new
-        {
-            opacity: 0.6;
+            & > .option-new
+            {
+                opacity: 0.6;
+            }
         }
 
         & .config-choice-group

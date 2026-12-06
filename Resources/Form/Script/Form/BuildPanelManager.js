@@ -51,6 +51,9 @@ componyx.UI.form_modules.BuildPanelManager = class BuildPanelManager
     {
         this.form.buildBlocks.forEach((buildBlock, index) =>
         {
+            if (buildBlock.blockType === this.form.constructor.BlockTypeOption.SCORE_FIELD && !this.form.scoring) // the score field is only available when scoring is enabled
+                return;
+
             const panelId = buildBlock.panelId,
                 panel = (!$lib.isEmpty(panelId)) ? this.panelBar.panels.find(p => p.id === panelId) : this.panelBar.panels[0],
                 contentEl = panel.contentElement;
@@ -109,7 +112,7 @@ componyx.UI.form_modules.BuildPanelManager = class BuildPanelManager
         if (!panel)
             return;
 
-        if (this.form.allowBlockSaving)
+        if (this.form.blockSaving)
             panel.contentElement.setAttribute('data-placeholder', this.form.labels.savedBlocksEmptyHint);
         else
             this.panelBar.hidePanel(panel.id);

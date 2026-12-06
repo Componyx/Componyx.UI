@@ -151,6 +151,8 @@ const BlockTypeOption =
     CONTENT_FIELD: 2,
     /** A spacer field. */
     SPACER_FIELD: 3,
+    /** A field that shows the total score of the form. */
+    SCORE_FIELD: 4,
 
     getName(value)
     {
@@ -310,7 +312,13 @@ const RuleComparisonOperatorOption =
     ENABLED: 'enabled',
     DISABLED: 'disabled',
     REQUIRED: 'required',
-    OPTIONAL: 'optional'
+    OPTIONAL: 'optional',
+    SCORE_EQUAL: 'score_equal',
+    SCORE_NOT_EQUAL: 'score_not_equal',
+    SCORE_GREATER_THAN: 'score_greater_than',
+    SCORE_GREATER_THAN_OR_EQUAL: 'score_greater_than_or_equal',
+    SCORE_LESS_THAN: 'score_less_than',
+    SCORE_LESS_THAN_OR_EQUAL: 'score_less_than_or_equal'
 };
 
 /**
@@ -328,6 +336,21 @@ const RuleUnaryOperators = [
     RuleComparisonOperatorOption.DISABLED,
     RuleComparisonOperatorOption.REQUIRED,
     RuleComparisonOperatorOption.OPTIONAL
+];
+
+/**
+ * Comparison operators that compare the score of the source field instead of its value.
+ * @readonly
+ * @type {string[]}
+ * @memberof componyx.UI.Form
+ */
+const RuleScoreOperators = [
+    RuleComparisonOperatorOption.SCORE_EQUAL,
+    RuleComparisonOperatorOption.SCORE_NOT_EQUAL,
+    RuleComparisonOperatorOption.SCORE_GREATER_THAN,
+    RuleComparisonOperatorOption.SCORE_GREATER_THAN_OR_EQUAL,
+    RuleComparisonOperatorOption.SCORE_LESS_THAN,
+    RuleComparisonOperatorOption.SCORE_LESS_THAN_OR_EQUAL
 ];
 
 /**
@@ -406,6 +429,7 @@ const RuleUnaryOperators = [
  * @memberof componyx.UI.Form
  * @property {string} [value] Gets or sets the value of the option.
  * @property {boolean} [selected] Gets or sets a value indicating if the option is selected/checked.
+ * @property {number|null} [score] Gets or sets the score of the option, used to calculate the field and form score.
  * @property {string} [inputId] Gets or sets the id of the HTML Element from which attributes are cloned.
  * @property {string} [formFieldId] Gets or sets the id of the FormField component from which settings are cloned.
  */
@@ -427,6 +451,21 @@ const RuleUnaryOperators = [
  * @memberof componyx.UI.Form
  * @property {string} [showDivider] Gets or sets a value indicating whether the divider line is rendered in the middle of the spacer.
  * @property {string} [height] Gets or sets the height of the spacer field.
+ */
+
+/**
+ * @typedef {Object} ScoreFieldProperties
+ * @memberof componyx.UI.Form
+ * @property {componyx.UI.Form.ScoreRange[]} [scoreRanges] Gets or sets the score ranges. The range with the highest from value that is less than or equal to the score is shown.
+ */
+
+/**
+ * @typedef {Object} ScoreRangeProperties
+ * @memberof componyx.UI.Form
+ * @property {number|null} [from] Gets or sets the score from which this range applies, up to the from value of the next range.
+ * @property {string} [label] Gets or sets the label shown with the score.
+ * @property {string|null} [backgroundColor] Gets or sets the background color of the score.
+ * @property {string|null} [color] Gets or sets the text color of the score.
  */
 
 /**
@@ -788,43 +827,43 @@ class BaseField extends BaseType
         this.componentSettings = new ComponentSettings();
     }
 
-        /**
-        * Gets the rendered root element.
-        * @type {HTMLElement|null} 
-        */
-        get element()
-        {
-            return this[_elementSymbol];
-        }
+    /**
+    * Gets the rendered root element.
+    * @type {HTMLElement|null} 
+    */
+    get element()
+    {
+        return this[_elementSymbol];
+    }
 
-        /** 
-         * Sets the rendered root element.
-         * @param {HTMLElement} value
-         * @ignore
-         */
-        set element(value)
-        {
-            this[_elementSymbol] = value;
-        }
+    /** 
+     * Sets the rendered root element.
+     * @param {HTMLElement} value
+     * @ignore
+     */
+    set element(value)
+    {
+        this[_elementSymbol] = value;
+    }
 
-        /**
-        * Gets the rendered line break element.
-        * @type {HTMLElement|null} 
-        */
-        get lineBreakElement()
-        {
-            return this[_lineBreakElementSymbol];
-        }
+    /**
+    * Gets the rendered line break element.
+    * @type {HTMLElement|null} 
+    */
+    get lineBreakElement()
+    {
+        return this[_lineBreakElementSymbol];
+    }
 
-        /** 
-         * Sets the rendered line break element.
-         * @param {HTMLElement} value
-         * @ignore
-         */
-        set lineBreakElement(value)
-        {
-            this[_lineBreakElementSymbol] = value;
-        }
+    /** 
+     * Sets the rendered line break element.
+     * @param {HTMLElement} value
+     * @ignore
+     */
+    set lineBreakElement(value)
+    {
+        this[_lineBreakElementSymbol] = value;
+    }
 }
 
 /**
@@ -1214,6 +1253,12 @@ class FieldOption extends BaseField
         this.selected = false;
 
         /**
+         * Gets or sets the score of the option, used to calculate the field and form score. No value means the option has no score.
+         * @type {number|null}
+         */
+        this.score = null;
+
+        /**
          * Gets or sets the id of the HTML Element from which the attributes are cloned.
          * @type {string|null}
          */
@@ -1318,6 +1363,80 @@ class SpacerField extends BaseField
          * @type {string|null}
          */
         this.height = null;
+
+        _clone(this, properties);
+    }
+}
+
+/** 
+* The Form ScoreField class.
+* @class
+* @memberof componyx.UI.Form
+* @extends BaseField
+*/
+class ScoreField extends BaseField
+{
+    /**
+    * @param {BaseFieldProperties | ScoreFieldProperties} [properties] The properties used to initialize the object.
+     */
+    constructor(properties)
+    {
+        super();
+
+        /**
+         * Gets or sets the score ranges. The range with the highest from value that is less than or equal to the score is shown.
+         * @type {componyx.UI.Form.ScoreRange[]}
+         */
+        this.scoreRanges = [];
+
+        _clone(this, properties);
+    }
+}
+
+/**
+ * The Form ScoreRange class represents a range of scores with its own label and colors.
+ * @class
+ * @memberof componyx.UI.Form
+ * @extends BaseType
+ */
+class ScoreRange extends BaseType
+{
+    /**
+     * @param {ScoreRangeProperties} [properties] The properties used to initialize the object.
+     */
+    constructor(properties)
+    {
+        super();
+
+        /**
+         * Gets or sets the id. The id is generated if it's not set.
+         * @type {String}
+         */
+        this.id = null;
+
+        /**
+         * Gets or sets the score from which this range applies, up to the from value of the next range.
+         * @type {number|null}
+         */
+        this.from = null;
+
+        /**
+         * Gets or sets the label shown with the score.
+         * @type {string}
+         */
+        this.label = '';
+
+        /**
+         * Gets or sets the background color of the score.
+         * @type {string|null}
+         */
+        this.backgroundColor = null;
+
+        /**
+         * Gets or sets the text color of the score.
+         * @type {string|null}
+         */
+        this.color = null;
 
         _clone(this, properties);
     }
@@ -1689,6 +1808,7 @@ class Action extends BaseType
  * @property {RuleCaseRunVisibilityOption} RuleCaseRunVisibilityOption
  * @property {RuleComparisonOperatorOption} RuleComparisonOperatorOption
  * @property {RuleComparisonOperatorOption[]} RuleUnaryOperators
+ * @property {RuleComparisonOperatorOption[]} RuleScoreOperators
  * @property {FieldRole} FieldRole
  * @property {ServerEndpoint} ServerEndpoint
  * @property {DataSource} DataSource
@@ -1700,6 +1820,8 @@ class Action extends BaseType
  * @property {FieldOption} FieldOption
  * @property {ContentField} ContentField
  * @property {SpacerField} SpacerField
+ * @property {ScoreField} ScoreField
+ * @property {ScoreRange} ScoreRange
  * @property {ComponentSettings} ComponentSettings
  * @property {ValidationSettings} ValidationSettings
  * @property {Command} Command
@@ -1720,6 +1842,7 @@ componyx.UI.form_modules.Types =
     RuleCaseRunVisibilityOption,
     RuleComparisonOperatorOption,
     RuleUnaryOperators,
+    RuleScoreOperators,
     FieldRole,
     ServerEndpoint,
     DataSource,
@@ -1731,6 +1854,8 @@ componyx.UI.form_modules.Types =
     FieldOption,
     ContentField,
     SpacerField,
+    ScoreField,
+    ScoreRange,
     ComponentSettings,
     ValidationSettings,
     Command,

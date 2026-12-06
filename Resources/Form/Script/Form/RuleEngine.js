@@ -90,6 +90,7 @@ const Operators = {
 
 componyx.UI.form_modules.RuleEngine = class RuleEngine
 {
+    #formCtor;
     #fields;
     #isExecuting = false;
     #hiddenFieldCache;
@@ -104,12 +105,13 @@ componyx.UI.form_modules.RuleEngine = class RuleEngine
     constructor(form)
     {
         this.form = form;
+        this.#formCtor = this.form.constructor;
         this.dataBinder = form.dataBinder;
-        this.InputTypeOption = form.constructor.InputTypeOption;
-        this.TriggerOption = form.constructor.RuleCaseTriggerOption;
-        this.RunVisibilityOption = form.constructor.RuleCaseRunVisibilityOption;
-        this.ComparisonOperatorOption = form.constructor.RuleComparisonOperatorOption;
-        this.ActionOption = form.constructor.RuleActionOption;
+        this.InputTypeOption = this.#formCtor.InputTypeOption;
+        this.TriggerOption = this.#formCtor.RuleCaseTriggerOption;
+        this.RunVisibilityOption = this.#formCtor.RuleCaseRunVisibilityOption;
+        this.ComparisonOperatorOption = this.#formCtor.RuleComparisonOperatorOption;
+        this.ActionOption = this.#formCtor.RuleActionOption;
     }
 
     destroy()
@@ -145,11 +147,12 @@ componyx.UI.form_modules.RuleEngine = class RuleEngine
     /**
      * Evaluates the field/fieldset rules and executes actions for each rule case if conditions are met.
      * @param {componyx.UI.Form.Field} changedField The field for which the rule actions are applied.
-     * @param {componyx.UI.Form.RuleCaseTriggerOption} caseTrigger The trigger that caused this evaluation.
+     * @param {componyx.UI.Form.RuleCaseTriggerOption} trigger The trigger that caused this evaluation.
+     * @returns {Promise<void>} A promise that resolves when all rule actions are executed.
      */
-    applyRules(changedField, trigger = this.TriggerOption.CHANGE)
+    async applyRules(changedField, trigger = this.TriggerOption.CHANGE)
     {
-        this.#applyRulesChain(changedField, trigger);
+        await this.#applyRulesChain(changedField, trigger);
     }
 
     /**
@@ -577,6 +580,16 @@ componyx.UI.form_modules.RuleEngine = class RuleEngine
         if (!target)
             return false;
 
+        if (this.#formCtor.RuleScoreOperators.includes(rule.comparisonOperator)) // compare the score of the field instead of its value
+        {
+            const score = this.form.getFieldScore(target);
+
+            if (score === null || $lib.isEmpty(rule.value)) // nothing selected or no score to compare with
+                return false;
+
+            return Operators[rule.comparisonOperator.replace('score_', '')](score, Number(rule.value));
+        }
+
         const isValueOperator = Operators.hasOwnProperty(rule.comparisonOperator);
         let valueToCheck;
 
@@ -608,8 +621,10 @@ componyx.UI.form_modules.RuleEngine = class RuleEngine
                 valueToCheck = this.dataBinder.getModelValue(target);
             }
 
-            const operatorFn = Operators[rule.comparisonOperator];
-            return operatorFn ? operatorFn(valueToCheck, rule.value) : false;
+            const operatorFn = Operators[rule.comparisonOperator],
+                ruleValue = (typeof valueToCheck === 'number' && typeof rule.value === 'string' && rule.value !== '') ? Number(rule.value) : rule.value; // definitions can hold a number as string
+
+            return operatorFn ? operatorFn(valueToCheck, ruleValue) : false;
         }
         else
         {

@@ -496,7 +496,7 @@ componyx.UI.form_modules.Renderer = class Renderer
         this.#updateFieldSetTooltip(fieldSet);
         this.#updateRepeatButton(fieldSet);
 
-        if (this.form.allowLocking)
+        if (this.form.locking)
             this.#updateLockState(fieldSet);
 
         if (!this.form.isBuildMode() && fieldSet.parent && fieldSet.parent.type === 'FieldSet' && fieldSet.repeatable)
@@ -621,6 +621,9 @@ componyx.UI.form_modules.Renderer = class Renderer
             formField.linkLabelToInput();
         }
 
+        if (field.type === 'ScoreField')
+            this.#updateScoreField(field);
+
         if (field.type === 'Field' && !this.form.isViewMode())
         {
             if (customConfig)
@@ -666,6 +669,16 @@ componyx.UI.form_modules.Renderer = class Renderer
             this.form.events.onUpdateField.fire(this.form, { field: field });
 
         this.form.buildPanelManager.scheduleNavigatorItemUpdate(field);
+    }
+
+    /**
+     * Updates the score and score range of all rendered score fields.
+     */
+    updateScoreFields()
+    {
+        this.form.getFields()
+            .filter(field => field.type === 'ScoreField' && field.element)
+            .forEach(field => this.#updateScoreField(field));
     }
 
     /**
@@ -976,6 +989,10 @@ componyx.UI.form_modules.Renderer = class Renderer
         {
             this.#renderSpacerField(field);
         }
+        else if (field.type === 'ScoreField')
+        {
+            this.#renderScoreField(field);
+        }
         else if (field.customType)
         {
             const customConfig = this.form.constructor.getCustomType(field.customType);
@@ -1057,6 +1074,10 @@ componyx.UI.form_modules.Renderer = class Renderer
         else if (field.type === 'SpacerField')
         {
             this.#renderSpacerField(field);
+        }
+        else if (field.type === 'ScoreField')
+        {
+            this.#renderScoreField(field);
         }
         else
         {
@@ -1223,6 +1244,64 @@ componyx.UI.form_modules.Renderer = class Renderer
             spacerEl.classList.add(divider);
         else
             spacerEl.classList.remove(divider);
+    }
+
+    #renderScoreField(field)
+    {
+        const rootElement = (this.form.isViewMode()) ? field.viewElement : field.editElement,
+            scoreEl = $lib.element({ container: rootElement, attrs: { class: this.getCssClass(this.classOption.SCORE_BOX) } });
+
+        $lib.element({ container: scoreEl, tag: 'span', attrs: { class: this.getCssClass(this.classOption.SCORE_VALUE) } });
+        $lib.element({ container: scoreEl, tag: 'span', attrs: { class: this.getCssClass(this.classOption.SCORE_LABEL) } });
+
+        this.#updateScoreField(field);
+
+        return scoreEl;
+    }
+
+    #updateScoreField(field)
+    {
+        const rootElement = (this.form.isViewMode()) ? field.viewElement : field.editElement,
+            scoreEl = rootElement.querySelector(`:scope > .${this.getCssClass(this.classOption.SCORE_BOX)}`),
+            valueEl = scoreEl.querySelector(`.${this.getCssClass(this.classOption.SCORE_VALUE)}`),
+            labelEl = scoreEl.querySelector(`.${this.getCssClass(this.classOption.SCORE_LABEL)}`),
+            score = (this.form.isBuildMode()) ? null : this.form.getScore(), // there is no score while building the form
+            range = this.#getScoreRange(field, score);
+
+        valueEl.textContent = (score === null) ? '-' : score.toString().replace('.', this.form.format.decimalSeparator);
+        labelEl.textContent = range?.label || '';
+
+        if (range?.backgroundColor)
+            scoreEl.style.backgroundColor = `rgba(${range.backgroundColor})`;
+        else
+            scoreEl.style.removeProperty('background-color');
+
+        if (range?.color)
+            scoreEl.style.color = `rgba(${range.color})`;
+        else
+            scoreEl.style.removeProperty('color');
+    }
+
+    /**
+     * Gets the score range that applies to the score: the range with the highest from value that is less than or equal to the score.
+     * @param {componyx.UI.Form.ScoreField} field - The score field.
+     * @param {number|null} score - The score.
+     * @returns {componyx.UI.Form.ScoreRange|null} The matching score range, or null when no range applies.
+     */
+    #getScoreRange(field, score)
+    {
+        if (score === null)
+            return null;
+
+        let match = null;
+
+        (field.scoreRanges || []).forEach(range =>
+        {
+            if (range.from !== null && range.from <= score && (!match || range.from > match.from))
+                match = range;
+        });
+
+        return match;
     }
 
     #createTextBox(field, element)
@@ -1459,7 +1538,7 @@ componyx.UI.form_modules.Renderer = class Renderer
             $UI.store[this.form.getId(item, 'remove')].disable();
         }
 
-        if (this.form.allowBlockSaving && isFieldSet)
+        if (this.form.blockSaving && isFieldSet)
         {
             this.cf.createButton(menuEl, this.form.getId(item, 'save'), this.form.saveBlockButtonId,
                 {
@@ -1474,7 +1553,7 @@ componyx.UI.form_modules.Renderer = class Renderer
                 $UI.store[this.form.getId(item, 'save')].disable();
         }
 
-        if (!this.form.allowLocking || !isFieldSet || $lib.isEmpty(this.form.writerKey)) // locking requires a writer key
+        if (!this.form.locking || !isFieldSet || $lib.isEmpty(this.form.writerKey)) // locking requires a writer key
             return;
 
         this.cf.createButton(menuEl, this.form.getId(item, 'lock'), this.form.lockFieldSetButtonId,
@@ -1570,7 +1649,8 @@ componyx.UI.form_modules.Renderer = class Renderer
         }
         else
         {
-            el.style.display = (item.visible !== false) ? '' : 'none';
+            const hidden = (item.visible === false) || (item.type === 'ScoreField' && !this.form.scoring); // score fields are only shown when scoring is enabled
+            el.style.display = (hidden) ? 'none' : '';
         }
     }
 
@@ -1591,6 +1671,16 @@ componyx.UI.form_modules.Renderer = class Renderer
 
     #updateLabel(item)
     {
+        if (item.type === 'ScoreField')
+        {
+            if (!this.form.isBuildMode())
+                $UI.store[item.element.id].updateLabel(item.label);
+            else
+                item.element.querySelector(':scope > label').textContent = item.label; // the label is set in the configuration panel, not inline
+
+            return;
+        }
+
         if (item.type !== 'FieldSet' && item.type !== 'Field')
             return;
 

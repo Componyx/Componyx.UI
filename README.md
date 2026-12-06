@@ -167,6 +167,16 @@ Full documentation, examples and API reference are available at:
 
 ---
 
+## Third-party notices
+
+Some icons in Componyx.UI are based on [Lucide](https://lucide.dev).
+
+[full ISC license text from lucide.dev/license]
+
+[full MIT license text for the Feather-derived icons, from the same page]
+
+---
+
 ## License (TL;DR)
 
 Componyx.UI is source-available under the Business Source License 1.1 (BUSL-1.1) with a custom Additional Use Grant. Each version automatically converts to the MIT license four years after its release.

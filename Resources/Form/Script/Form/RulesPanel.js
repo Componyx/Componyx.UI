@@ -491,6 +491,7 @@ componyx.UI.form_modules.RulesPanel = class RulesPanel
             defaultInput = this.#createDefaultValueInput.bind(this),
             onChanged = (c, args) => { target.value = args.value },
             events = { onChanged },
+            numberEvents = { onChanged: (c) => { target.value = c.getNumberValue(); } }, // store a real number, the model of numeric fields holds numbers too
             createComponent = (cloneId, type, compSettings = {}) =>
             {
                 return this.cf.createComponent(
@@ -510,6 +511,14 @@ componyx.UI.form_modules.RulesPanel = class RulesPanel
             };
 
         this.#clearValueContainer(container, target.id);
+
+        if (target.type === 'Rule' && this.#formCtor.RuleScoreOperators.includes(target.comparisonOperator)) // a score is always a number, whatever the field type
+        {
+            return createComponent(this.form.valueNumericBoxId, this.cf.getComponentType(InputTypeOption.NUMERICBOX), {
+                precision: 2,
+                events: numberEvents
+            });
+        }
 
         if (customType?.renderValueInput)
         {
@@ -540,14 +549,14 @@ componyx.UI.form_modules.RulesPanel = class RulesPanel
                     precision: (!$lib.isEmpty(settings.precision)) ? parseFloat(settings.precision) : 0,
                     minValue: settings.minValue,
                     maxValue: settings.maxValue,
-                    events
+                    events: numberEvents
                 });
 
             case InputTypeOption.SLIDER:
                 return createComponent(this.form.valueNumericBoxId, this.cf.getComponentType(InputTypeOption.NUMERICBOX), {
                     minValue: settings.minValue,
                     maxValue: settings.maxValue,
-                    events
+                    events: numberEvents
                 });
 
             case InputTypeOption.DATEPICKER:
@@ -834,12 +843,12 @@ componyx.UI.form_modules.RulesPanel = class RulesPanel
     {
         let ruleGroup = rule.parent,
             fields = (ruleGroup.parent.runVisibility === this.RunVisibilityOption.SECTION_HIDDEN || !this.form.hasSections())
-            ? this.form.getFields()
-            : this.form.getFields().filter(f =>
-            {
-                const section = this.form.getParentSection(f);
-                return section.selected;
-            }),
+                ? this.form.getFields()
+                : this.form.getFields().filter(f =>
+                {
+                    const section = this.form.getParentSection(f);
+                    return section.selected;
+                }),
             selectedValue = rule.sourceId,
             itemList = fields
                 .flatMap(f =>
@@ -879,7 +888,9 @@ componyx.UI.form_modules.RulesPanel = class RulesPanel
     #createComparisonOperatorCombo(container, id, rule)
     {
         const selectedValue = rule.comparisonOperator,
+            scoreOperators = this.#formCtor.RuleScoreOperators,
             itemList = Object.values(this.#formCtor.RuleComparisonOperatorOption)
+                .filter(value => this.form.scoring || !scoreOperators.includes(value) || value === selectedValue) // score operators only when scoring is enabled, but keep a selected one
                 .map(value => ({
                     id: value,
                     text: this.labels[`operator_${value}`],
@@ -888,8 +899,17 @@ componyx.UI.form_modules.RulesPanel = class RulesPanel
             events = {
                 onItemSelect: (c, args) =>
                 {
-                    const valueContainer = this.#getValueContainer(container);
+                    const valueContainer = this.#getValueContainer(container),
+                        wasScore = scoreOperators.includes(rule.comparisonOperator),
+                        isScore = scoreOperators.includes(args.item.id);
+
                     rule.comparisonOperator = args.item.id;
+
+                    if (wasScore !== isScore && rule.sourceId) // score and value operators use a different value input
+                    {
+                        rule.value = null;
+                        this.#createValueInput(valueContainer, this.form.getField(rule.sourceId), rule);
+                    }
 
                     if (this.#formCtor.RuleUnaryOperators.includes(args.item.id))
                     {

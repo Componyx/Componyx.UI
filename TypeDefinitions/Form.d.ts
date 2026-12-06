@@ -22,7 +22,8 @@ declare namespace componyx
             * @property [cloneItemPrefix=Clone] - <p>Gets or sets the prefix used for cloning an item. The type description of the item is used as suffix.</p>
             * @property [lockItemPrefix=Lock] - <p>Gets or sets the prefix used for locking an item. The type description of the item is used as suffix.</p>
             * @property [unlockItemPrefix=Unlock] - <p>Gets or sets the prefix used for unlocking an item. The type description of the item is used as suffix.</p>
-            * @property [applyToPrefix=Apply to] - <p>Gets or sets the prefix used for apply to. The type description of the item is used as suffix.</p>
+            * @property [saveItemPrefix=Save] - <p>Gets or sets the prefix used for saving an item as a reusable build block. The type description of the item is used as suffix.</p>
+            * @property [applyToItemPrefix=Apply to] - <p>Gets or sets the prefix used for apply to. The type description of the item is used as suffix.</p>
             * @property [labelPlaceholder=Enter a label] - <p>Gets or sets the placeholder to display when a label is empty.</p>
             * @property [headerTitle=Form Header] - <p>Gets or sets the header title.</p>
             * @property [sectionSwitch=Enable Sections] - <p>Gets or sets the label for the Sections switch.</p>
@@ -89,6 +90,7 @@ declare namespace componyx
             * @property [fieldOptionValueHeader=Value] - <p>Gets or sets the label for the value header of a field-option.</p>
             * @property [fieldOptionSelectedHeader=Selected] - <p>Gets or sets the label for the selected header of a field-option.</p>
             * @property [fieldOptionDisabledHeader=Disabled] - <p>Gets or sets the label for the disabled header of a field-option.</p>
+            * @property [fieldOptionScoreHeader=Score] - <p>Gets or sets the label for the score header of a field-option.</p>
             * @property [dataSourceId=Data Source ID] - <p>Gets or sets the label for the data source id setting in the Field Options configuration panel.</p>
             * @property [dataSourcePreview=Data Source Preview] - <p>Gets or sets the label for the data source preview setting in the Field Options configuration panel.</p>
             * @property [validationRequired=Required] - <p>Gets or sets the label for the required setting in the Validation configuration panel.</p>
@@ -150,6 +152,12 @@ declare namespace componyx
             * @property [operator_disabled=Disabled] - <p>Gets or sets the label for the disabled operator.</p>
             * @property [operator_required=Required] - <p>Gets or sets the label for the required operator.</p>
             * @property [operator_optional=Optional] - <p>Gets or sets the label for the optional operator.</p>
+            * @property [operator_score_equal=Score =] - <p>Gets or sets the label for the score equal operator.</p>
+            * @property [operator_score_not_equal=Score ≠] - <p>Gets or sets the label for the score not equal operator.</p>
+            * @property [operator_score_greater_than=Score >] - <p>Gets or sets the label for the score greater than operator.</p>
+            * @property [operator_score_greater_than_or_equal=Score ≥] - <p>Gets or sets the label for the score greater than or equal operator.</p>
+            * @property [operator_score_less_than=Score <] - <p>Gets or sets the label for the score less than operator.</p>
+            * @property [operator_score_less_than_or_equal=Score ≤] - <p>Gets or sets the label for the score less than or equal operator.</p>
             * @property [trigger_always=Always] - <p>Gets or sets the label for the always rule case trigger.</p>
             * @property [trigger_change=On Field Change] - <p>Gets or sets the label for the change rule case trigger.</p>
             * @property [trigger_init=On Form Load] - <p>Gets or sets the label for the init rule case trigger.</p>
@@ -254,6 +262,12 @@ declare namespace componyx
             * @property [buildPanel_fields=Fields] - <p>Gets or sets the label for the title of the Fields build-panel.</p>
             * @property [buildPanel_content=Content] - <p>Gets or sets the label for the title of the Content build-panel.</p>
             * @property [buildPanel_navigator=Navigator] - <p>Gets or sets the label for the title of the Navigator build-panel.</p>
+            * @property [buildPanel_savedBlocks=Saved Blocks] - <p>Gets or sets the label for the title of the Saved Blocks build-panel.</p>
+            * @property [savedBlocksEmptyHint=Save a field set to reuse it here.] - <p>Gets or sets the message to display when the Saved Blocks build-panel is empty.</p>
+            * @property [saveBlockDialogHeader=Save Block] - <p>Gets or sets the header label for the save block dialog.</p>
+            * @property [saveBlockName=Block Name] - <p>Gets or sets the label for the name input in the save block dialog.</p>
+            * @property [saveBlockNameRequired=Enter a block name.] - <p>Gets or sets the message shown in the save block dialog when the name is empty.</p>
+            * @property [saveBlockNameExists=A block with this name already exists.] - <p>Gets or sets the message shown in the save block dialog when a saved block with the same name exists.</p>
             * @property [configPanel_fieldset=FieldSet Configuration] - <p>Gets or sets the label for the title of the FieldSet config-panel.</p>
             * @property [configPanel_field=Field Configuration] - <p>Gets or sets the label for the title of the Field config-panel.</p>
             * @property [configPanel_content=Content Field Configuration] - <p>Gets or sets the label for the title of the Content config-panel.</p>
@@ -295,6 +309,7 @@ declare namespace componyx
                 ADD: 'add';
                 LOCK: 'lock';
                 LOCKED: 'locked';
+                SAVE: 'save';
                 DISABLED: 'disabled';
                 INVISIBLE: 'invisible';
                 READONLY: 'readonly';
@@ -342,6 +357,7 @@ declare namespace componyx
                 FIELD_OPTIONS_ITEM: 'option-item';
                 FIELD_OPTIONS_ITEM_NEW: 'option-new';
                 FIELD_OPTIONS_ITEM_GHOST: 'option-item-ghost';
+                FIELD_OPTIONS_SCORE: 'score';
                 ALLOWED_LIST: 'allowed-list';
                 REPEATABLE: 'repeatable';
                 REPEAT_ADD: 'repeat-add';
@@ -482,6 +498,7 @@ declare namespace componyx
             type BaseEventArgs = any;
             /**
              * @property values - <p>The submitted form values.</p>
+             * @property score - <p>The total score of the active fields, or null when no selected option has a score.</p>
              * @property result - <p>The submit result.
              * Custom onSubmit handler(s) must set <code>result.error</code> and <code>result.success</code> ONLY if the onSubmitEndpoint is not configured.
              * If the default endpoint is used, these flags are set automatically and handlers can safely ignore them.</p>
@@ -490,10 +507,34 @@ declare namespace componyx
              */
             type SubmitEventArgs = {
                 values: any;
+                score: number | null;
                 result: {
                     error?: boolean;
                     success?: boolean;
                 };
+            };
+            /**
+             * @property buildBlock - <p>The saved build block, with the copied field set in buildBlock.fieldSet. Store it and pass it back in buildBlocks to load it again. Its icon (cssClassIcon) and cssClass can be changed here before it is added to the panel.</p>
+             * @property result - <p>The save result. Set <code>result.success</code> to false to reject the block, for example when the name already exists in your storage.</p>
+             * @property [result.error] - <p>A value indicating if an exception was thrown. The block is not added.</p>
+             * @property [result.success] - <p>A value indicating if the block was saved. When false, the save dialog opens again.</p>
+             * @property [result.message] - <p>The message shown in the save dialog when the block is rejected.</p>
+             */
+            type SaveBlockEventArgs = {
+                buildBlock: componyx.UI.Form.BuildBlock;
+                result: {
+                    error?: boolean;
+                    success?: boolean;
+                    message?: string;
+                };
+            };
+            /**
+             * @property field - <p>The field whose value changed.</p>
+             * @property value - <p>The new value of the field.</p>
+             */
+            type FieldChangeEventArgs = {
+                field: componyx.UI.Form.Field;
+                value: any;
             };
             /**
              * @property result - <p>The save result.
@@ -562,6 +603,18 @@ declare namespace componyx
              * @param eventArgs - <p>The event details.</p>
              */
             type SaveEventHandler = (form: componyx.UI.Form, eventArgs: componyx.UI.Form.SaveEventArgs) => void;
+            /**
+             * <p>Callback for save block events.</p>
+             * @param form - <p>The form instance firing the event.</p>
+             * @param eventArgs - <p>The event details.</p>
+             */
+            type SaveBlockEventHandler = (form: componyx.UI.Form, eventArgs: componyx.UI.Form.SaveBlockEventArgs) => void;
+            /**
+             * <p>Callback for field change events.</p>
+             * @param form - <p>The form instance firing the event.</p>
+             * @param eventArgs - <p>The event details.</p>
+             */
+            type FieldChangeEventHandler = (form: componyx.UI.Form, eventArgs: componyx.UI.Form.FieldChangeEventArgs) => void;
 
             /**
              * @property onRenderFieldSet - <p>Fires when a fieldset is rendered.</p>
@@ -571,11 +624,13 @@ declare namespace componyx
              * @property onRenderEditFieldOption - <p>Fires when a field option is rendered. </p>
              * @property onUpdateFieldSet - <p>Fires when a fieldset is updated, minor changes that do not require full re-render.</p>
              * @property onUpdateField - <p>Fires when a field is updated, minor changes that do not require full re-render.</p>
+             * @property onFieldChange - <p>Fires when the user changes a field value, after the rules for that change are executed.</p>
              * @property onDropField - <p>Fires when a field or fieldSet is dropped from build pane onto the form.</p>
              * @property onSelectFieldSet - <p>Fires when a fieldSet is selected.</p>
              * @property onSelectField - <p>Fires when a field is selected.</p>
              * @property onCreateSanitizer - <p>Fires when the default HTML sanitizer is created, allowing optional configuration.</p>
              * @property onSave - <p>Fires when the form definition is saved in build mode.</p>
+             * @property onSaveBlock - <p>Fires when a field set is saved as a reusable build block in build mode.</p>
              * @property onSubmit - <p>Fires when the form values are submitted.</p>
              * @property onSubmitCanceled - <p>Fires when the form submit is canceled because of the rule case cancel submit action.</p>
              * @property onEndForm - <p>Fires when the form end action is executed.</p>
@@ -612,6 +667,10 @@ declare namespace componyx
                 */
                 onUpdateField: componyx.UI.base.Event<componyx.UI.Form, componyx.UI.Form.FieldEventArgs>;
                 /**
+                 * <p>Fires when the user changes a field value, after the rules for that change are executed.</p>
+                */
+                onFieldChange: componyx.UI.base.Event<componyx.UI.Form, componyx.UI.Form.FieldChangeEventArgs>;
+                /**
                  * <p>Fires when a field or fieldSet is dropped from build pane onto the form.</p>
                 */
                 onDropField: componyx.UI.base.Event<componyx.UI.Form, componyx.UI.Form.DropFieldEventArgs>;
@@ -631,6 +690,10 @@ declare namespace componyx
                  * <p>Fires when the form definition is saved in build mode.</p>
                 */
                 onSave: componyx.UI.base.Event<componyx.UI.Form, componyx.UI.Form.SaveEventArgs>;
+                /**
+                 * <p>Fires when a field set is saved as a reusable build block in build mode.</p>
+                */
+                onSaveBlock: componyx.UI.base.Event<componyx.UI.Form, componyx.UI.Form.SaveBlockEventArgs>;
                 /**
                  * <p>Fires when the form values are submitted.</p>
                 */
@@ -1068,12 +1131,22 @@ declare namespace componyx
                 ENABLED = "enabled",
                 DISABLED = "disabled",
                 REQUIRED = "required",
-                OPTIONAL = "optional"
+                OPTIONAL = "optional",
+                SCORE_EQUAL = "score_equal",
+                SCORE_NOT_EQUAL = "score_not_equal",
+                SCORE_GREATER_THAN = "score_greater_than",
+                SCORE_GREATER_THAN_OR_EQUAL = "score_greater_than_or_equal",
+                SCORE_LESS_THAN = "score_less_than",
+                SCORE_LESS_THAN_OR_EQUAL = "score_less_than_or_equal"
             }
             /**
              * <p>Comparison operators that only take the source field, without a value to compare against.</p>
              */
             const RuleUnaryOperators: RuleComparisonOperatorOption[];
+            /**
+             * <p>Comparison operators that compare the score of the source field instead of its value.</p>
+             */
+            const RuleScoreOperators: RuleComparisonOperatorOption[];
             /**
                * @property [headerTemplate] - <p>Gets or sets the header template.</p>
                * @property [footerTemplate] - <p>Gets or sets the footer template.</p>
@@ -1197,12 +1270,14 @@ declare namespace componyx
             /**
              * @property [value] - <p>Gets or sets the value of the option.</p>
              * @property [selected] - <p>Gets or sets a value indicating if the option is selected/checked.</p>
+             * @property [score] - <p>Gets or sets the score of the option, used to calculate the field and form score.</p>
              * @property [inputId] - <p>Gets or sets the id of the HTML Element from which attributes are cloned.</p>
              * @property [formFieldId] - <p>Gets or sets the id of the FormField component from which settings are cloned.</p>
              */
             type FieldOptionProperties = {
                 value?: string;
                 selected?: boolean;
+                score?: number | null;
                 inputId?: string;
                 formFieldId?: string;
             };
@@ -1690,6 +1765,10 @@ declare namespace componyx
                  */
                 selected: boolean;
                 /**
+                 * <p>Gets or sets the score of the option, used to calculate the field and form score. No value means the option has no score.</p>
+                 */
+                score: number | null;
+                /**
                  * <p>Gets or sets the id of the HTML Element from which the attributes are cloned.</p>
                  */
                 inputId: string | null;
@@ -2125,9 +2204,21 @@ declare namespace componyx
              */
             maxHistoryLength: number | null;
             /**
-             * <p>Gets or sets a value indicating whether the locking feature is enabled. When enabled, locked field sets can only be changed by users with the lock key (as writerKey or in accessKeys), and users with a writerKey can lock field sets in build mode. When disabled, all lock keys are ignored.</p>
+             * <p>Gets or sets a value indicating whether the locking feature is enabled. When enabled, in build-mode locked field sets can only be changed by users with the lock key (as writerKey or in accessKeys) and users with a writerKey can lock field sets. When disabled all lock keys are ignored.</p>
              */
-            allowLocking: boolean;
+            locking: boolean;
+            /**
+             * <p>Gets or sets a value indicating whether the block saving feature is enabled. When enabled, field sets can be saved as reusable build blocks in build-mode. Saved blocks are shown in the panel set by savedBlocksPanelId. Store them via the onSaveBlock event and pass them back in buildBlocks to load them again.</p>
+             */
+            blockSaving: boolean;
+            /**
+             * <p>Gets or sets a value indicating whether the scoring feature is enabled in build-mode. When enabled, scores can be set on field options and used in rules.</p>
+             */
+            scoring: boolean;
+            /**
+             * <p>Gets or sets the panel id in the build panels for the saved blocks. The panel is hidden when blockSaving is disabled.</p>
+             */
+            savedBlocksPanelId: string;
             /**
              * <p>Gets or sets the access keys of the current user. Items in the form that carry one of these keys, such as a locked field set, can be changed by this user. The writerKey always counts as one of these keys, so it doesn't need to be added here.</p>
              */
@@ -2168,6 +2259,10 @@ declare namespace componyx
              * <p>Gets or sets the id of the component from which the settings are cloned for the lock FieldSet button (inside the FieldSet action-menu).</p>
              */
             lockFieldSetButtonId: string;
+            /**
+             * <p>Gets or sets the id of the component from which the settings are cloned for the save block button (inside the action-menu).</p>
+             */
+            saveBlockButtonId: string;
             /**
              * <p>Gets or sets the id of the component from which the settings are cloned for the remove Field Option button (inside the Field Options configuration panel).</p>
              */
@@ -2212,6 +2307,10 @@ declare namespace componyx
              * <p>Gets or sets the id of the component from which the settings are cloned for the option width combo-box (inside the Field Options configuration panel).</p>
              */
             fieldOptionWidthComboBoxId: string;
+            /**
+             * <p>Gets or sets the id of the component from which the settings are cloned for the score numeric-box of a field option (inside the Field Options configuration panel).</p>
+             */
+            fieldOptionScoreNumericBoxId: string;
             /**
              * <p>Gets or sets the id of the component from which the settings are cloned for more settings button (inside the Field configuration panel).</p>
              */
@@ -2421,6 +2520,10 @@ declare namespace componyx
              */
             ruleLegendDialogId: string;
             /**
+             * <p>Gets or sets the id of the component from which the settings are cloned for the save block dialog.</p>
+             */
+            saveBlockDialogId: string;
+            /**
              * <p>Gets or sets the id of the component from which the settings are cloned for the previous section button.</p>
              */
             previousSectionButtonId: string;
@@ -2513,6 +2616,17 @@ declare namespace componyx
              * @returns The values of all active fields.
              */
             getActiveFieldValues(includeDisabled?: boolean): any;
+            /**
+             * <p>Gets the score of a field: the sum of the scores of its selected options, rounded to 2 decimals.</p>
+             * @param field - <p>The field.</p>
+             * @returns <p>The score, or null when no option is selected or none of the options has a score.</p>
+             */
+            getFieldScore(field: componyx.UI.Form.Field): number | null;
+            /**
+             * <p>Gets the total score of the form: the sum of the field scores of all active fields, rounded to 2 decimals. Hidden fields are left out, and disabled fields unless includeDisabledFields is set.</p>
+             * @returns <p>The total score, or null when no field has a score.</p>
+             */
+            getScore(): number | null;
             /**
              * Gets the ids of all field sets and fields that are currently inactive (hidden or disabled),
              * including everything inside a hidden or disabled parent. Sections are pages, so they don't count as hidden.
@@ -3004,7 +3118,7 @@ declare namespace componyx
              */
             removeField(field: componyx.UI.Form.Field, resetConfigPanelBar: boolean): void;
             /**
-             * <p>Checks if the field set is locked for the current user. A field set is locked when it, or one of its parents, carries a lockKey that is not the writerKey and not in accessKeys. Always false when allowLocking is disabled.</p>
+             * <p>Checks if the field set is locked for the current user. A field set is locked when it, or one of its parents, carries a lockKey that is not the writerKey and not in accessKeys. Always false when locking is disabled.</p>
              * @param fieldSet - <p>The field set to check.</p>
              * @returns <p>True if the field set is locked for the current user.</p>
              */
@@ -3014,6 +3128,11 @@ declare namespace componyx
              * @param fieldSet - <p>The field set to lock or unlock.</p>
              */
             toggleFieldSetLock(fieldSet: componyx.UI.Form.FieldSet): void;
+            /**
+             * <p>Saves the item as a reusable build block. Opens a dialog to name the block, fires the onSaveBlock event and adds the block to the saved blocks panel when it is saved. Only field sets can be saved for now.</p>
+             * @param fieldSet - <p>The field set to save.</p>
+             */
+            saveAsBlock(fieldSet: componyx.UI.Form.FieldSet): void;
             /**
              * <p>Resets the config panel bar to default disabled and collapsed state.</p>
              */

@@ -178,6 +178,9 @@ componyx.UI.form_modules.RuleLegend = class RuleLegend
         if (this.form.constructor.RuleUnaryOperators.includes(rule.comparisonOperator))
             return `${source.label} ${operator}`;
 
+        if (this.form.constructor.RuleScoreOperators.includes(rule.comparisonOperator)) // a score is a number, not an option
+            return `${source.label} ${operator} ${rule.value}`;
+
         return `${source.label} ${operator} ${this.#formatRuleValue(source, rule.value)}`;
     }
 

@@ -6,6 +6,7 @@ await (async function ()
     await import(`${$UI.getScriptResourcePath('Form.ComponentPanel')}`);
     await import(`${$UI.getScriptResourcePath('Form.OptionsPanel')}`);
     await import(`${$UI.getScriptResourcePath('Form.RulesPanel')}`);
+    await import(`${$UI.getScriptResourcePath('Form.ScoreFieldPanel')}`);
 
     componyx.UI.form_modules = componyx.UI.form_modules || {};
     componyx.UI.form_modules.ConfigPanelManager = class ConfigPanelManger
@@ -28,6 +29,7 @@ await (async function ()
             this.componentPanel = new componyx.UI.form_modules.ComponentPanel(form, this);
             this.optionsPanel = new componyx.UI.form_modules.OptionsPanel(form, this);
             this.rulesPanel = new componyx.UI.form_modules.RulesPanel(form, this);
+            this.scoreFieldPanel = new componyx.UI.form_modules.ScoreFieldPanel(form, this);
         }
 
         destroy()
@@ -223,6 +225,8 @@ await (async function ()
                 this.renderContentFieldPanel(field);
             else if (field.type === 'SpacerField')
                 this.renderSpacerFieldPanel(field);
+            else if (field.type === 'ScoreField')
+                this.renderScoreFieldPanel(field);
             else
                 this.renderFieldPanel(field);
         }
@@ -285,7 +289,7 @@ await (async function ()
                 { id: 'tooltip', type: 'textarea' },
                 (showValue) ? { id: 'value', type: (field.inputType == this.InputTypeOption.TEXTAREA) ? 'textarea' : 'input' } : null,
                 (hasRoles) ? { id: 'role', label: this.labels.fieldRole, fieldElement: this.#createFieldRoleCombo(`${idPrefix}fieldRole_input`, field, events), config: { tooltipId: this.cf.addTooltip(`${idPrefix}role_tooltip`, { tooltip: this.labels.fieldRoleTooltip }) } } : null,
-                { id: 'width', label: this.labels.fieldWidth, fieldElement: this.#createFieldWidthCombo(`${idPrefix}fieldWidth_input`, field, events), config: { tooltipId: this.cf.addTooltip(`${idPrefix}width_tooltip`, { tooltip: this.labels.fieldWidthTooltip }) } },
+                { id: 'width', label: this.labels.fieldWidth, fieldElement: this.createFieldWidthCombo(`${idPrefix}fieldWidth_input`, field, events), config: { tooltipId: this.cf.addTooltip(`${idPrefix}width_tooltip`, { tooltip: this.labels.fieldWidthTooltip }) } },
                 { id: 'required', label: this.labels.validationRequired, type: 'checkbox', config: { switch: true } },
                 { id: 'lineBreak', type: 'checkbox', config: { switch: true } },
                 { id: 'visible', type: 'checkbox', config: { switch: true } },
@@ -328,7 +332,7 @@ await (async function ()
                 colorPickerId = this.form.colorPicker.id;
 
             this.renderPanel(field, contentEl, [
-                { id: 'width', label: this.labels.fieldWidth, fieldElement: this.#createFieldWidthCombo(`${idPrefix}fieldWidth_input`, field, events), config: { tooltipId: this.cf.addTooltip(`${idPrefix}width_tooltip`, { tooltip: this.labels.fieldWidthTooltip }) } },
+                { id: 'width', label: this.labels.fieldWidth, fieldElement: this.createFieldWidthCombo(`${idPrefix}fieldWidth_input`, field, events), config: { tooltipId: this.cf.addTooltip(`${idPrefix}width_tooltip`, { tooltip: this.labels.fieldWidthTooltip }) } },
                 { id: 'margin', type: 'input' },
                 { id: 'padding', type: 'input' },
                 { id: 'borderWidth', fieldElement: this.cf.createNumericBox(this.form, `${idPrefix}borderWidth_input`, this.form.borderWidthNumericBoxId, { name: 'borderWidth', minValue: 0, maxValue: 25, value: field.borderWidth, events }).element },
@@ -364,6 +368,11 @@ await (async function ()
             ], templateId, idPrefix);
 
             this.bindProperties(field, contentEl);
+        }
+
+        renderScoreFieldPanel(field)
+        {
+            this.scoreFieldPanel.render(field);
         }
 
         renderComponentPanel(field)
@@ -536,7 +545,7 @@ await (async function ()
             }).element;
         }
 
-        #createFieldWidthCombo(id, field, events)
+        createFieldWidthCombo(id, field, events)
         {
             return this.cf.createComboBox(this.form, id, this.form.fieldWidthComboBoxId, {
                 name: 'width',

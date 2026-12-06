@@ -133,12 +133,17 @@ componyx.UI.form_modules.OptionsPanel = class OptionsPanel
         const isCheckBox = field.inputType === this.InputTypeOption.CHECKBOX || field.inputType === this.InputTypeOption.SWITCH,
             isComboBox = field.inputType === this.InputTypeOption.COMBOBOX,
             multiSelect = isCheckBox || (isComboBox && field.componentSettings && field.componentSettings.multiSelect),
-            grid = $lib.element(null, null, 'div', null, '', { className: this.cpm.getCssClass(this.cpm.classOption.FIELD_OPTIONS) }),
+            scoreCssClass = this.form.scoring ? ' ' + this.cpm.getCssClass(this.cpm.classOption.FIELD_OPTIONS_SCORE) : '',
+            grid = $lib.element(null, null, 'div', null, '', { className: this.cpm.getCssClass(this.cpm.classOption.FIELD_OPTIONS) + scoreCssClass }),
             headerRow = $lib.element(grid, null, 'div', null, '', { className: this.cpm.getCssClass(this.cpm.classOption.FIELD_OPTIONS_HEADER) });
 
         $lib.element(headerRow, null); // empty first cell
         $lib.element(headerRow, null, 'div', this.form.labels.fieldOptionLabelHeader, { title: this.form.labels.fieldOptionLabelHeader });
         $lib.element(headerRow, null, 'div', this.form.labels.fieldOptionValueHeader, { title: this.form.labels.fieldOptionValueHeader });
+
+        if (this.form.scoring)
+            $lib.element(headerRow, null, 'div', this.form.labels.fieldOptionScoreHeader, { title: this.form.labels.fieldOptionScoreHeader });
+
         $lib.element(headerRow, null, 'div', this.form.labels.fieldOptionSelectedHeader, { title: this.form.labels.fieldOptionSelectedHeader });
         $lib.element(headerRow, null, 'div', this.form.labels.fieldOptionDisabledHeader, { title: this.form.labels.fieldOptionDisabledHeader });
         $lib.element(headerRow, null); // action column
@@ -198,6 +203,10 @@ componyx.UI.form_modules.OptionsPanel = class OptionsPanel
         $lib.element(row, null); // drag cell
         $lib.element(row, null, 'div', this.cf.createTextInput(`${idPrefix}${option.id}_label`, 'label', option.label, labelPlaceholder));
         $lib.element(row, null, 'div', this.cf.createTextInput(`${idPrefix}${option.id}_value`, 'value', option.value, valuePlaceholder));
+
+        if (this.form.scoring)
+            this.cf.createNumericBox($lib.element(row, null), `${idPrefix}${option.id}_score`, this.form.fieldOptionScoreNumericBoxId, { name: 'score', _disableDataBinding: true, precision: 2, rounding: componyx.UI.NumericBox.RoundingOption.ROUND, showButtons: false, value: option.score });
+
         $lib.element(row, null, 'div', selectInput);
         $lib.element(row, null, 'div', this.cf.createCheckbox(`${idPrefix}${option.id}_disable`, 'disabled', '', option.disabled));
         const lastCell = $lib.element(row, null);
@@ -248,6 +257,8 @@ componyx.UI.form_modules.OptionsPanel = class OptionsPanel
                 option.selected = input.checked;
             else if (input.name === 'disabled')
                 option.disabled = input.checked;
+            else if (input.name === 'score')
+                option.score = $UI.store[`${this.form.id}_FieldOptionsPanel_${option.id}_score`].getNumberValue();
         });
 
         if (!option.label)
@@ -274,8 +285,7 @@ componyx.UI.form_modules.OptionsPanel = class OptionsPanel
     #createRemoveButton(row, field, option)
     {
         const idPrefix = `${this.form.id}_FieldOptionsPanel_options_`,
-            cells = Array.from(row.children),
-            lastCell = cells[5];
+            lastCell = row.lastElementChild;
 
         const button = this.cf.createButton(lastCell, `${idPrefix}_${option.id}_remove`, this.form.removeFieldOptionButtonId,
             {

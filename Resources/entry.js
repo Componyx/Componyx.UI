@@ -49,6 +49,7 @@ import "C:/Users/edaan/source/repos/componyx.ui/Resources/Form/Script/Form/Rende
 import "C:/Users/edaan/source/repos/componyx.ui/Resources/Form/Script/Form/RuleEngine.min.js";
 import "C:/Users/edaan/source/repos/componyx.ui/Resources/Form/Script/Form/RuleLegend.min.js";
 import "C:/Users/edaan/source/repos/componyx.ui/Resources/Form/Script/Form/RulesPanel.min.js";
+import "C:/Users/edaan/source/repos/componyx.ui/Resources/Form/Script/Form/ScoreFieldPanel.min.js";
 import "C:/Users/edaan/source/repos/componyx.ui/Resources/Form/Script/Form/ValidationManager.min.js";
 import "C:/Users/edaan/source/repos/componyx.ui/Resources/Form/Script/Form.min.js";
 import "C:/Users/edaan/source/repos/componyx.ui/Resources/AppSkin/Script/AppSkin.min.js";
