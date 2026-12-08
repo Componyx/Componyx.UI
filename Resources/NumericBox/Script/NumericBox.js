@@ -649,7 +649,7 @@
             if (' End Home ArrowLeft ArrowRight ArrowUp ArrowDown Delete Backspace Tab '.indexOf(' ' + keyCode + ' ') > -1)
                 return true;
 
-            if ((sepKey && (!_instance.precision || value.indexOf(sepKey) > -1)) || (!sepKey && keyCode.match(/[0-9]/) == null))
+            if ((sepKey && (!_instance.precision || value.indexOf(sep) > -1)) || (!sepKey && keyCode.match(/[0-9]/) == null))
                 e.preventDefault();
         }
 

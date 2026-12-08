@@ -205,7 +205,18 @@ componyx.UI.form_modules.OptionsPanel = class OptionsPanel
         $lib.element(row, null, 'div', this.cf.createTextInput(`${idPrefix}${option.id}_value`, 'value', option.value, valuePlaceholder));
 
         if (this.form.scoring)
-            this.cf.createNumericBox($lib.element(row, null), `${idPrefix}${option.id}_score`, this.form.fieldOptionScoreNumericBoxId, { name: 'score', _disableDataBinding: true, precision: 2, rounding: componyx.UI.NumericBox.RoundingOption.ROUND, showButtons: false, value: option.score });
+            this.cf.createNumericBox($lib.element(row, null), `${idPrefix}${option.id}_score`, this.form.fieldOptionScoreNumericBoxId,
+                {
+                    name: 'score',
+                    _disableDataBinding: true,
+                    precision: 2,
+                    rounding: componyx.UI.NumericBox.RoundingOption.ROUND,
+                    showButtons: false,
+                    value: option.score,
+                    events: {
+                        onPostRender: (numericBox) => { numericBox.getInput().id = `${idPrefix}${option.id}_score_input`; } // a fixed id, so the focus is restored when the panel is rebuilt in the DataObserver
+                    }
+                });
 
         $lib.element(row, null, 'div', selectInput);
         $lib.element(row, null, 'div', this.cf.createCheckbox(`${idPrefix}${option.id}_disable`, 'disabled', '', option.disabled));

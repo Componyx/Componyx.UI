@@ -367,7 +367,7 @@
     * @property {String} [buildPanel_content=Content]                                                        - Gets or sets the label for the title of the Content build-panel.
     * @property {String} [buildPanel_navigator=Navigator]                                                    - Gets or sets the label for the title of the Navigator build-panel.
     * @property {String} [buildPanel_savedBlocks=Saved Blocks]                                               - Gets or sets the label for the title of the Saved Blocks build-panel.
-    * @property {String} [savedBlocksEmptyHint=Save a field set to reuse it here.]                          - Gets or sets the message to display when the Saved Blocks build-panel is empty.
+    * @property {String} [savedBlocksEmptyHint=Saved field sets are shown here.]                             - Gets or sets the message to display when the Saved Blocks build-panel is empty.
     * @property {String} [saveBlockDialogHeader=Save Block]                                                  - Gets or sets the header label for the save block dialog.
     * @property {String} [saveBlockName=Block Name]                                                          - Gets or sets the label for the name input in the save block dialog.
     * @property {String} [saveBlockNameRequired=Enter a block name.]                                         - Gets or sets the message shown in the save block dialog when the name is empty.
@@ -571,11 +571,12 @@
                 RULES: 'rules',
                 RULE: 'rule',
                 RULE_VALUE: 'rule-value',
-                RULE_LEGEND: 'rule-legend',
+                RULE_LEGEND_DIALOG: 'rule-legend-dialog',
                 RULE_LEGEND_LIST: 'rule-legend-list',
                 RULE_LEGEND_FIELD: 'rule-legend-field',
                 RULE_LEGEND_ACTIONS: 'rule-legend-actions',
                 RULE_LEGEND_REASON: 'rule-legend-reason',
+                SAVE_BLOCK_DIALOG: 'save-block-dialog',
                 ACTION: 'action',
                 ACTION_FOLLOW_UP: 'follow-up',
                 ACTION_VALUE: 'action-value',
@@ -589,7 +590,8 @@
                 SAVE_STATUS_SUCCESS: 'success',
                 SAVE_STATUS_FAILED: 'failed',
                 SPINNER: 'spinner',
-                PRINT_TARGET: 'form-print-target'
+                PRINT_TARGET: 'form-print-target',
+                INVALID: 'invalid'
             });
 
         constructor(id, properties)
@@ -1311,7 +1313,7 @@
                 buildPanel_content: "Content",
                 buildPanel_navigator: "Navigator",
                 buildPanel_savedBlocks: "Saved Blocks",
-                savedBlocksEmptyHint: "Save a field set to reuse it here.",
+                savedBlocksEmptyHint: "Saved field sets are shown here.",
                 saveBlockDialogHeader: "Save Block",
                 saveBlockName: "Block Name",
                 saveBlockNameRequired: "Enter a block name.",
@@ -1851,6 +1853,12 @@
             this.sectionSwitchFormFieldId = null;
 
             /**
+             * Gets or sets the id of the component from which the settings are cloned for the save block form-field rendered in the save block dialog.
+             * @type {string}
+             */
+            this.saveBlockFormFieldId = null;
+
+            /**
              * Gets or sets the id of the component from which the settings are cloned for the alert dialog action.
              * @type {string}
              */
@@ -1867,6 +1875,12 @@
              * @type {string}
              */
             this.saveBlockDialogId = null;
+
+            /**
+             * Gets or sets the id of the component from which the settings are cloned for the rule legend dialog.
+             * @type {string}
+             */
+            this.ruleLegendDialogId = null;
 
             /**
              * Gets or sets the id of the component from which the settings are cloned for the previous section button.
@@ -1903,13 +1917,6 @@
              * @type {string}
              */
             this.navigatorMenuId = null;
-
-            /**
-             * Gets or sets the id of the component from which the settings are cloned for the rule legend Dialog used by the form component.
-             * @type {string}
-             */
-            this.ruleLegendDialogId = null;
-
 
             /** @private
              *  @type {Boolean}
@@ -3850,34 +3857,37 @@
         }
 
         /**
-         * Shows the dialog to name the saved block. The dialog stays open while the name is empty, already exists or is rejected by the onSaveBlock handler, and shows the reason below the input.
+         * Shows the dialog to name the saved block. The confirm button is disabled while the name is empty. The dialog stays open when the name already exists or is rejected by the onSaveBlock handler, and shows the reason below the input.
          * @param {componyx.UI.Form.FieldSet} fieldSet - The field set to save.
          * @private
          */
         #showSaveBlockDialog(fieldSet)
         {
-            const id = `${this.id}_save_block_dialog`,
-                inputId = `${id}_name`,
-                content = $lib.element({ tag: 'div' }),
+            const dialogId = `${this.id}_save_block_dialog`,
+                formFieldId = `${this.id}_save_block_name`,
+                inputId = `${formFieldId}_input`,
                 feedback = $lib.element({ attrs: { class: this.getCssClass(this.classOption.VALIDATION_FEEDBACK) } }),
                 input = this.componentFactory.createTextInput(inputId, 'name', fieldSet.label || '', '', {
                     input: () => // typing clears the previous message
                     {
-                        input.classList.remove('invalid');
+                        const confirmButton = $UI.store[`${dialogId}_Confirm`];
+
+                        input.classList.remove(this.getCssClass(this.classOption.INVALID));
                         feedback.textContent = '';
+
+                        if (input.value.trim())
+                            confirmButton.enable();
+                        else
+                            confirmButton.disable();
                     }
                 }),
                 showMessage = (message) =>
                 {
-                    input.classList.add('invalid');
+                    input.classList.add(this.getCssClass(this.classOption.INVALID));
                     feedback.textContent = message;
                 },
-                dialog = this.componentFactory.createComponent(this, componyx.UI.Dialog, this.componentFactory.createElement(id).id, this.saveBlockDialogId);
-
-            $lib.element({ container: content, tag: 'label', content: this.labels.saveBlockName, attrs: { for: inputId } });
-            content.appendChild(input);
-            content.appendChild(feedback);
-            dialog.autoClose = false; // the dialog stays open while the name is invalid
+                dialog = this.componentFactory.createComponent(this, componyx.UI.Dialog, this.componentFactory.createElement(dialogId).id, this.saveBlockDialogId, { cssClass: this.getCssClass(this.classOption.SAVE_BLOCK_DIALOG) }),
+                formField = this.componentFactory.createFormField(this, formFieldId, this.saveBlockFormFieldId, this.labels.saveBlockName, [input, feedback], { inline: false, required: true, labelDisplay: componyx.UI.FormField.LabelDisplayOption.BEFORE });
 
             dialog.confirm(async (dialog, userConfirmed) =>
             {
@@ -3890,9 +3900,7 @@
                 const name = input.value.trim(),
                     exists = this.buildBlocks.some(b => b.fieldSet && b.label.toLowerCase() === name.toLowerCase());
 
-                if (!name)
-                    showMessage(this.labels.saveBlockNameRequired);
-                else if (exists)
+                if (exists)
                     showMessage(this.labels.saveBlockNameExists);
                 else
                 {
@@ -3903,7 +3911,12 @@
                     else
                         dialog.hide();
                 }
-            }, this.labels.saveBlockDialogHeader, content);
+            }, this.labels.saveBlockDialogHeader, formField.element);
+
+            dialog.autoClose = false; // confirm() resets autoClose, so it's set after the call
+
+            if (!input.value.trim())
+                $UI.store[`${dialogId}_Confirm`].disable();
         }
 
         /**

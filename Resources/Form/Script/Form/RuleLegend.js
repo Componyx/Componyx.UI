@@ -30,7 +30,7 @@ componyx.UI.form_modules.RuleLegend = class RuleLegend
     {
         this.#dialog = this.cf.createComponent(this.form, componyx.UI.Dialog, `${this.form.id}_RuleLegend`, this.form.ruleLegendDialogId,
             {
-                cssClass: this.getCssClass(this.classOption.RULE_LEGEND),
+                cssClass: this.getCssClass(this.classOption.RULE_LEGEND_DIALOG),
                 showing: false,
                 modal: false,
                 draggable: true,

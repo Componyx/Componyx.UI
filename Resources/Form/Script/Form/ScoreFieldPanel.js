@@ -81,7 +81,7 @@ componyx.UI.form_modules.ScoreFieldPanel = class ScoreFieldPanel
             save = () => this.#saveScoreRange(field, row, idPrefix);
 
         $lib.element(row, null); // empty first cell, the order of the ranges doesn't matter
-        this.cf.createNumericBox($lib.element(row, null), `${id}_from`, this.form.scoreRangeFromNumericBoxId, { name: 'from', _disableDataBinding: true, precision: 2, showButtons: false, value: range.from, events: { onChanged: save } });
+        this.cf.createNumericBox($lib.element(row, null), `${id}_from`, this.form.scoreRangeFromNumericBoxId, { name: 'from', _disableDataBinding: true, precision: 2, showButtons: false, value: range.from, events: { onChange: save } });
         $lib.element(row, null, 'div', this.cf.createTextInput(`${id}_label`, 'label', range.label, this.labels.newItemPrefix + this.labels.scoreRange, { input: save }));
         this.cf.createColorButton($lib.element(row, null), `${id}_backgroundColor`, this.form.scoreRangeColorButtonId, { colorPickerId, _disableDataBinding: true, value: range.backgroundColor, events: { onConfirm: save } });
         this.cf.createColorButton($lib.element(row, null), `${id}_color`, this.form.scoreRangeColorButtonId, { colorPickerId, _disableDataBinding: true, value: range.color, events: { onConfirm: save } });
@@ -92,7 +92,7 @@ componyx.UI.form_modules.ScoreFieldPanel = class ScoreFieldPanel
     }
 
     /**
-     * Saves the values of a row to its score range. A new range is added to the field and a new empty row is created.
+     * Saves the values of a row to its score range. A new range is added to the field once from is set, and a new empty row is created.
      * @private
      * @param {componyx.UI.Form.ScoreField} field - The score field.
      * @param {HTMLElement} row - The row element.
@@ -109,7 +109,7 @@ componyx.UI.form_modules.ScoreFieldPanel = class ScoreFieldPanel
             backgroundColor = $UI.store[`${id}_backgroundColor`].getValue() || null,
             color = $UI.store[`${id}_color`].getValue() || null;
 
-        if (index === -1 && from === null && !label && !backgroundColor && !color) // nothing entered in the new row yet
+        if (index === -1 && from === null) // a range only applies from a score, so it's added once from is set
             return;
 
         this.form.dataObserver.shouldProcessChanges = true;

@@ -1218,7 +1218,9 @@
             margin-right: calc(-1 * var(--config-pane-width));
         }
 
-        &:has(> .panel-bar > .rules-panel.expanded)
+        &:has(> .panel-bar > .rules-panel.expanded),
+        &:has(> .panel-bar > .field-options-panel.expanded),
+        &:has(> .panel-bar > .field-options-panel.expanded .field-options.score)
         {
             width: var(--config-pane-expanded-width);
         }
@@ -1420,6 +1422,7 @@
             & > .content:empty::before
             {
                 content: attr(data-placeholder);
+                padding: 1rem;
                 display: block;
                 font-style: italic;
                 pointer-events: none;
@@ -1683,7 +1686,7 @@
         }
     }
 
-    .rule-legend
+    .rule-legend-dialog
     {
         .rule-legend-list
         {
@@ -1988,6 +1991,22 @@
                 font-size: 0.85rem;
                 white-space: nowrap;
             }
+        }
+    }
+
+    & .save-block-dialog
+    {
+        .form-field
+        {
+            align-items: flex-start;
+        }
+
+        .val-feedback
+        {
+            min-height: 28px;
+            line-height: 28px;
+            padding-left: 0.25rem;
+            font-size: 0.85rem;
         }
     }
 }

@@ -255,9 +255,9 @@ await (async function ()
                                 duplicate = this.form.getFields().some(f => f.id !== field.id && f.name === val);
 
                             if (!val || duplicate)
-                                e.target.classList.add('invalid');
+                                e.target.classList.add(this.getCssClass(this.classOption.INVALID));
                             else
-                                e.target.classList.remove('invalid');
+                                e.target.classList.remove(this.getCssClass(this.classOption.INVALID));
                         },
                         blur: (e) =>
                         {
@@ -265,7 +265,7 @@ await (async function ()
                                 val = this.form.getValidFieldNameFromLabel(e.target.value.trim()),
                                 duplicate = this.form.getFields().some(f => f.id !== field.id && f.name === val);
 
-                            e.target.classList.remove('invalid');
+                            e.target.classList.remove(this.getCssClass(this.classOption.INVALID));
 
                             if (!val || duplicate)
                                 e.target.value = field.name = field.id; // reset

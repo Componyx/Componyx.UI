@@ -102,6 +102,7 @@ componyx.UI.form_modules.DataBinder = class DataBinder
 
         this.form.ruleEngine.updateRuleDrivenState(field, 'value', value, true);
         await this.form.ruleEngine.applyRules(field);
+        this.form.renderer.updateScoreFields();
         this.form.events.onFieldChange.fire(this.form, { field, value });
     }
 
