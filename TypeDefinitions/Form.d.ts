@@ -91,6 +91,13 @@ declare namespace componyx
             * @property [fieldOptionSelectedHeader=Selected] - <p>Gets or sets the label for the selected header of a field-option.</p>
             * @property [fieldOptionDisabledHeader=Disabled] - <p>Gets or sets the label for the disabled header of a field-option.</p>
             * @property [fieldOptionScoreHeader=Score] - <p>Gets or sets the label for the score header of a field-option.</p>
+            * @property [scoreFieldLabel=Label] - <p>Gets or sets the label for the label setting in the Score configuration panel.</p>
+            * @property [scoreRanges=Score Ranges] - <p>Gets or sets the label for the score ranges setting in the Score configuration panel.</p>
+            * @property [scoreRange=Score Range] - <p>Gets or sets the label for a score range, used as placeholder suffix for a new score range.</p>
+            * @property [scoreRangeFromHeader=From] - <p>Gets or sets the label for the from header of a score range.</p>
+            * @property [scoreRangeLabelHeader=Label] - <p>Gets or sets the label for the label header of a score range.</p>
+            * @property [scoreRangeBackgroundHeader=Background] - <p>Gets or sets the label for the background color header of a score range.</p>
+            * @property [scoreRangeColorHeader=Text] - <p>Gets or sets the label for the text color header of a score range.</p>
             * @property [dataSourceId=Data Source ID] - <p>Gets or sets the label for the data source id setting in the Field Options configuration panel.</p>
             * @property [dataSourcePreview=Data Source Preview] - <p>Gets or sets the label for the data source preview setting in the Field Options configuration panel.</p>
             * @property [validationRequired=Required] - <p>Gets or sets the label for the required setting in the Validation configuration panel.</p>
@@ -206,6 +213,7 @@ declare namespace componyx
             * @property [signaturePad=Signature Pad] - <p>Gets or sets the label for the friendly name when the field input type is a SignaturePad component.</p>
             * @property [contentField=Content] - <p>Gets or sets the label for the friendly name when the field type is a Content field.</p>
             * @property [spacerField=Spacer] - <p>Gets or sets the label for the friendly name when the field type is a Spacer field.</p>
+            * @property [scoreField=Score] - <p>Gets or sets the label for the friendly name when the field type is a Score field.</p>
             * @property [multiSelect=Enable Multi-Selection] - <p>Gets or sets the label for the multiSelect setting in the ComboBox configuration panel.</p>
             * @property [multiSelectTagging=Selections as Tags] - <p>Gets or sets the label for the multiSelectTagging setting in the ComboBox configuration panel.</p>
             * @property [allowInput=Allow Typing] - <p>Gets or sets the label for the allowInput setting in the ComboBox configuration panel.</p>
@@ -263,15 +271,15 @@ declare namespace componyx
             * @property [buildPanel_content=Content] - <p>Gets or sets the label for the title of the Content build-panel.</p>
             * @property [buildPanel_navigator=Navigator] - <p>Gets or sets the label for the title of the Navigator build-panel.</p>
             * @property [buildPanel_savedBlocks=Saved Blocks] - <p>Gets or sets the label for the title of the Saved Blocks build-panel.</p>
-            * @property [savedBlocksEmptyHint=Save a field set to reuse it here.] - <p>Gets or sets the message to display when the Saved Blocks build-panel is empty.</p>
+            * @property [savedBlocksEmptyHint=Saved field sets are shown here.] - <p>Gets or sets the message to display when the Saved Blocks build-panel is empty.</p>
             * @property [saveBlockDialogHeader=Save Block] - <p>Gets or sets the header label for the save block dialog.</p>
             * @property [saveBlockName=Block Name] - <p>Gets or sets the label for the name input in the save block dialog.</p>
-            * @property [saveBlockNameRequired=Enter a block name.] - <p>Gets or sets the message shown in the save block dialog when the name is empty.</p>
             * @property [saveBlockNameExists=A block with this name already exists.] - <p>Gets or sets the message shown in the save block dialog when a saved block with the same name exists.</p>
             * @property [configPanel_fieldset=FieldSet Configuration] - <p>Gets or sets the label for the title of the FieldSet config-panel.</p>
             * @property [configPanel_field=Field Configuration] - <p>Gets or sets the label for the title of the Field config-panel.</p>
             * @property [configPanel_content=Content Field Configuration] - <p>Gets or sets the label for the title of the Content config-panel.</p>
             * @property [configPanel_spacer=Spacer Field Configuration] - <p>Gets or sets the label for the title of the Spacer config-panel.</p>
+            * @property [configPanel_score=Score Field Configuration] - <p>Gets or sets the label for the title of the Score config-panel.</p>
             * @property [configPanel_fieldOptions=Field Options] - <p>Gets or sets the label for the title of the Field Options config-panel.</p>
             * @property [configPanel_validation=Validation Rules] - <p>Gets or sets the label for the title of the Validation Rules config-panel.</p>
             * @property [configPanel_rules=Conditional Rules] - <p>Gets or sets the label for the title of the Conditional Rules config-panel.</p>
@@ -365,6 +373,9 @@ declare namespace componyx
                 EMPTY: 'empty';
                 FIELD_TOOLTIP: 'tooltip field-tooltip';
                 SPACER: 'spacer';
+                SCORE_BOX: 'score-box';
+                SCORE_VALUE: 'score-value';
+                SCORE_LABEL: 'score-label';
                 CONTENT: 'content';
                 DIVIDER: 'divider';
                 COMBOBOX_VAL_COMPARE_OPERATOR: 'val-compare-operator';
@@ -389,12 +400,14 @@ declare namespace componyx
                 EXPRESSION_CONTROLS: 'expr-controls';
                 FEEDBACK: 'feedback';
                 VALIDATION_FEEDBACK: 'val-feedback';
+                INVALID: 'invalid';
                 RULE_FEEDBACK: 'rule-feedback';
-                RULE_LEGEND: 'rule-legend';
+                RULE_LEGEND_DIALOG: 'rule-legend-dialog';
                 RULE_LEGEND_LIST: 'rule-legend-list';
                 RULE_LEGEND_FIELD: 'rule-legend-field';
                 RULE_LEGEND_ACTIONS: 'rule-legend-actions';
                 RULE_LEGEND_REASON: 'rule-legend-reason';
+                SAVE_BLOCK_DIALOG: 'save-block-dialog';
                 SAVE_STATUS: 'save-status';
                 SAVE_STATUS_BUSY: 'busy';
                 SAVE_STATUS_SUCCESS: 'success';
@@ -941,7 +954,11 @@ declare namespace componyx
                 /**
                  * <p>A spacer field.</p>
                  */
-                SPACER_FIELD = 3
+                SPACER_FIELD = 3,
+                /**
+                 * <p>A field that shows the total score of the form.</p>
+                 */
+                SCORE_FIELD = 4
             }
             namespace BlockTypeOption
             {
@@ -1306,6 +1323,24 @@ declare namespace componyx
             type SpacerFieldProperties = {
                 showDivider?: string;
                 height?: string;
+            };
+            /**
+             * @property [scoreRanges] - <p>Gets or sets the score ranges. The range with the highest from value that is less than or equal to the score is shown.</p>
+             */
+            type ScoreFieldProperties = {
+                scoreRanges?: componyx.UI.Form.ScoreRange[];
+            };
+            /**
+             * @property [from] - <p>Gets or sets the score from which this range applies, up to the from value of the next range.</p>
+             * @property [label] - <p>Gets or sets the label shown with the score.</p>
+             * @property [backgroundColor] - <p>Gets or sets the background color of the score.</p>
+             * @property [color] - <p>Gets or sets the text color of the score.</p>
+             */
+            type ScoreRangeProperties = {
+                from?: number | null;
+                label?: string;
+                backgroundColor?: string | null;
+                color?: string | null;
             };
             /**
              * @property [panelId] - <p>Gets or sets the identifier of the panel in which the build block is placed. Item is placed in first Panel if not set.</p>
@@ -1830,6 +1865,46 @@ declare namespace componyx
                 height: string | null;
             }
             /**
+             * <p>The Form ScoreField class.</p>
+             * @param [properties] - <p>The properties used to initialize the object.</p>
+             */
+            class ScoreField extends BaseField
+            {
+                constructor(properties?: BaseFieldProperties & ScoreFieldProperties);
+                /**
+                 * <p>Gets or sets the score ranges. The range with the highest from value that is less than or equal to the score is shown.</p>
+                 */
+                scoreRanges: componyx.UI.Form.ScoreRange[];
+            }
+            /**
+             * <p>The Form ScoreRange class represents a range of scores with its own label and colors.</p>
+             * @param [properties] - <p>The properties used to initialize the object.</p>
+             */
+            class ScoreRange extends BaseType
+            {
+                constructor(properties?: ScoreRangeProperties);
+                /**
+                 * <p>Gets or sets the id. The id is generated if it's not set.</p>
+                 */
+                id: string;
+                /**
+                 * <p>Gets or sets the score from which this range applies, up to the from value of the next range.</p>
+                 */
+                from: number | null;
+                /**
+                 * <p>Gets or sets the label shown with the score.</p>
+                 */
+                label: string;
+                /**
+                 * <p>Gets or sets the background color of the score.</p>
+                 */
+                backgroundColor: string | null;
+                /**
+                 * <p>Gets or sets the text color of the score.</p>
+                 */
+                color: string | null;
+            }
+            /**
              * <p>The Form ValidationSettings class.</p>
              * @param [properties] - <p>The properties used to initialize the object.</p>
              * @param [properties.dataType] - <p>Gets or sets the expected data type of the field. INTEGER: 0, FLOAT: 1, DATETIME: 2, EMAIL: 3, URL: 4, SOURCE: 5</p>
@@ -2212,7 +2287,7 @@ declare namespace componyx
              */
             blockSaving: boolean;
             /**
-             * <p>Gets or sets a value indicating whether the scoring feature is enabled in build-mode. When enabled, scores can be set on field options and used in rules.</p>
+             * <p>Gets or sets a value indicating whether the scoring feature is enabled. When enabled, scores can be set on field options and used in rules in build-mode, and score fields are shown. When disabled, score fields are hidden, but scores are still calculated and used by rules.</p>
              */
             scoring: boolean;
             /**
@@ -2267,6 +2342,10 @@ declare namespace componyx
              * <p>Gets or sets the id of the component from which the settings are cloned for the remove Field Option button (inside the Field Options configuration panel).</p>
              */
             removeFieldOptionButtonId: string;
+            /**
+             * <p>Gets or sets the id of the component from which the settings are cloned for the remove Score Range button (inside the Score configuration panel).</p>
+             */
+            removeScoreRangeButtonId: string;
             /**
              * <p>Gets or sets the id of the component from which the settings are cloned for the add Field option button (inside the Field Options configuration panel).</p>
              */
@@ -2339,6 +2418,10 @@ declare namespace componyx
              * <p>Gets or sets the id of the component from which the settings are cloned for the max repeats numeric-box (inside the FieldSet configuration panel).</p>
              */
             maxRepeatsNumericBoxId: string;
+            /**
+             * <p>Gets or sets the id of the component from which the settings are cloned for the from numeric-box of a score range (inside the Score configuration panel).</p>
+             */
+            scoreRangeFromNumericBoxId: string;
             /**
              * <p>Gets or sets the id of the component from which the settings are cloned for the min length numeric-box (inside the Validation configuration panel).</p>
              */
@@ -2496,6 +2579,10 @@ declare namespace componyx
              */
             backgroundColorButtonId: string;
             /**
+             * <p>Gets or sets the id of the component from which the settings are cloned for the background and text color-buttons of a score range (inside the Score configuration panel).</p>
+             */
+            scoreRangeColorButtonId: string;
+            /**
              * <p>Gets or sets the id of the component from which the settings are cloned for the content field editor (Content Fields in Build Mode).</p>
              */
             contentFieldEditorId: string;
@@ -2523,6 +2610,10 @@ declare namespace componyx
              * <p>Gets or sets the id of the component from which the settings are cloned for the save block dialog.</p>
              */
             saveBlockDialogId: string;
+            /**
+             * <p>Gets or sets the id of the component from which the settings are cloned for the name form-field in the save block dialog.</p>
+             */
+            saveBlockFormFieldId: string;
             /**
              * <p>Gets or sets the id of the component from which the settings are cloned for the previous section button.</p>
              */
@@ -2730,6 +2821,19 @@ declare namespace componyx
              * @param content - <p>The HTML template.</p>
              */
             setSpacerFieldPanel(content: HTMLElement | HTMLElement[] | DocumentFragment | string): void;
+            /**
+             * <p>Sets the ScoreFieldPanel template. The template supports the below listed interpolations.</p>
+             * <ul>
+             * <li>{label}</li>
+             * <li>{tooltip}</li>
+             * <li>{width}</li>
+             * <li>{scoreRanges}</li>
+             * <li>{lineBreak}</li>
+             * <li>{visible}</li>
+             * </ul>
+             * @param content - <p>The HTML template.</p>
+             */
+            setScoreFieldPanel(content: HTMLElement | HTMLElement[] | DocumentFragment | string): void;
             /**
              * <p>Sets the FieldOptionsPanel template. The template supports the below listed interpolations.</p>
              * <ul>
