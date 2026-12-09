@@ -196,6 +196,7 @@ declare namespace componyx
             * @property [actionValueHint=Enter a Value] - <p>Gets or sets the label for the 'Set Value' action hint in the Rules configuration panel.</p>
             * @property [actionExpressionHint=Enter an Expression] - <p>Gets or sets the label for the 'Set Expression' action in the Rules configuration panel.</p>
             * @property [expressionUnknownField=[Unknown field: {0}]] - <p>Gets or sets the text shown in preview mode when an expression refers to a field that doesn't exist. The {0} tag gets replaced with the field name.</p>
+            * @property[expressionScore=Score] - <p>Gets or sets the label for the total score in the field combo-box of the expression input.</p>
             * @property [componentPanelHeader={0} Configuration] - <p>Gets or sets the label for the component configuration panel header. The {0} tag gets replaced with the name of the component.</p>
             * @property [textbox=Textbox] - <p>Gets or sets the label for the friendly name when the field input type is a textbox element.</p>
             * @property [textarea=Textarea] - <p>Gets or sets the label for the friendly name when the field input type is a textarea element.</p>

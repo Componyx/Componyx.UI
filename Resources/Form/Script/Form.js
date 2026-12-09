@@ -273,6 +273,7 @@
     * @property {String} [actionValueHint=Enter a Value]                                                     - Gets or sets the label for the 'Set Value' action hint in the Rules configuration panel.
     * @property {String} [actionExpressionHint=Enter an Expression]                                          - Gets or sets the label for the 'Set Expression' action in the Rules configuration panel.
     * @property {String} [expressionUnknownField=[Unknown field: {0}]]                                       - Gets or sets the text shown in preview mode when an expression refers to a field that doesn't exist. The {0} tag gets replaced with the field name.
+    * @property {String} [expressionScore=Score]                                                             - Gets or sets the label for the total score in the field combo-box of the expression input.
     *
     * @property {String} [ruleLegendTitle=Active rules ({0})]                                                - Gets or sets the title of the rule legend dialog in preview mode. The {0} tag gets replaced with the number of active rules.
     * @property {String} [ruleLegendEmpty=No rules are active.]                                              - Gets or sets the message displayed in the rule legend dialog when no rules are active.
@@ -1220,6 +1221,7 @@
                 actionValueHint: "Enter a value",
                 actionExpressionHint: "Enter a value or expression",
                 expressionUnknownField: "[Unknown field: {0}]",
+                expressionScore: "Score",
 
                 ruleLegendTitle: "Active rules ({0})",
                 ruleLegendEmpty: "No rules are active.",
@@ -3244,9 +3246,11 @@
         getValidFieldNameFromLabel(label)
         {
             return label
-                .replace(/[,.]/g, '-')
-                .replace(/[^a-zA-Z0-9_\s\-]/g, '')
+                .replace(/[,.\-]/g, '_')
+                .replace(/[^a-zA-Z0-9_\s]/g, '')
                 .replace(/\s+/g, '_')
+                .replace(/_+/g, '_') // "Age, years" would otherwise become "age__years"
+                .replace(/^(\d)/, '_$1') // a name can't start with a digit in an expression
                 .toLowerCase();
         }
 

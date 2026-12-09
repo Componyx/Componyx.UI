@@ -355,6 +355,12 @@ componyx.UI.form_modules.ActionManager = class ActionManager
 
         const resolver = (token) =>
         {
+            if (token === '$score') // the total score of the form
+            {
+                const score = this.form.getScore();
+                return (score !== null) ? score : '';
+            }
+
             const field = fields.find(f => f.name === token);
 
             if (!field)

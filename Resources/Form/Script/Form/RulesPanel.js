@@ -755,6 +755,9 @@ componyx.UI.form_modules.RulesPanel = class RulesPanel
             }),
             itemList = fields.map(f => ({ id: f.name, text: f.name }));
 
+        if (this.form.scoring)
+            itemList.unshift({ id: '$score', text: this.labels.expressionScore });
+
         this.cf.createComboBox(container, `${id}_fieldCombo`, this.form.compareFieldComboBoxId, {
             name: 'exprField',
             placeholder: this.labels.comboBoxDefaultHint,

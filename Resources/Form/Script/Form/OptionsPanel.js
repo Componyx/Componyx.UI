@@ -210,6 +210,7 @@ componyx.UI.form_modules.OptionsPanel = class OptionsPanel
                     name: 'score',
                     _disableDataBinding: true,
                     precision: 2,
+                    trailingZeros: false,
                     rounding: componyx.UI.NumericBox.RoundingOption.ROUND,
                     showButtons: false,
                     value: option.score,
