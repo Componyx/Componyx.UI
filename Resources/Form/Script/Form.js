@@ -384,6 +384,14 @@
     * 
     * @property {String} [lockTooltip=This area is locked]                                                   - Gets or sets the tooltip shown on a locked section or field set for users without access. To set a tooltip for blocks locked with a specific access key, add a property named lockTooltip_ followed by that key.
     * 
+    * @property {String} [command_undo=Undo]                                                                 - Gets or sets the tooltip of the undo command.
+    * @property {String} [command_redo=Redo]                                                                 - Gets or sets the tooltip of the redo command.
+    * @property {String} [command_ruleLegend=Active rules]                                                   - Gets or sets the tooltip of the rule legend command.
+    * @property {String} [command_previewMode=Preview]                                                       - Gets or sets the tooltip of the preview command.
+    * @property {String} [command_buildMode=Back to build mode]                                              - Gets or sets the tooltip of the build mode command.
+    * @property {String} [command_toggleBuildPane=Toggle build pane]                                         - Gets or sets the tooltip of the build pane toggle command.
+    * @property {String} [command_toggleConfigPane=Toggle settings pane]                                     - Gets or sets the tooltip of the settings pane toggle command.
+    * 
     */
 
     /**
@@ -956,6 +964,7 @@
                     command: this.undo.bind(this),
                     events: { 'onPointerDown': this.setActiveElement.bind(this) },
                     shortcutKey: 'z',
+                    tooltip: ':command_undo',
                     isVisible: this.isBuildMode.bind(this),
                     isEnabled: this.canPerformHistoryAction.bind(this, 'undo'),
                     cssClass: 'undo',
@@ -969,6 +978,7 @@
                     isVisible: this.isBuildMode.bind(this),
                     isEnabled: this.canPerformHistoryAction.bind(this, 'redo'),
                     shortcutKey: 'y',
+                    tooltip: ':command_redo',
                     cssClass: 'redo',
                     cssClassIcon: 'ico-redo',
                     location: Form.CommandLocationOption.HEADER,
@@ -978,6 +988,7 @@
                     isVisible: this.isPreviewMode.bind(this),
                     location: Form.CommandLocationOption.HEADER,
                     shortcutKey: 'r',
+                    tooltip: ':command_ruleLegend',
                     cssClass: 'rule-legend',
                     cssClassIcon: 'ico-chip',
                     buttonId: null
@@ -987,6 +998,7 @@
                     isVisible: this.isBuildMode.bind(this),
                     location: Form.CommandLocationOption.HEADER,
                     shortcutKey: 'p',
+                    tooltip: ':command_previewMode',
                     cssClass: 'preview-mode',
                     cssClassIcon: 'ico-eye',
                     buttonId: null
@@ -996,6 +1008,7 @@
                     isVisible: this.isPreviewMode.bind(this),
                     location: Form.CommandLocationOption.HEADER,
                     shortcutKey: 'e',
+                    tooltip: ':command_buildMode',
                     cssClass: 'build-mode',
                     cssClassIcon: 'ico-com-form',
                     buttonId: null
@@ -1005,6 +1018,7 @@
                     isVisible: this.isBuildMode.bind(this),
                     location: Form.CommandLocationOption.BUILD_PANE_BOTTOM,
                     shortcutKey: '',
+                    tooltip: ':command_toggleBuildPane',
                     cssClass: 'toggle-build-pane',
                     cssClassIcon: 'ico-arrow-l-bracket',
                     buttonId: null
@@ -1014,6 +1028,7 @@
                     isVisible: this.isBuildMode.bind(this),
                     location: Form.CommandLocationOption.CONFIG_PANE_BOTTOM,
                     shortcutKey: '',
+                    tooltip: ':command_toggleConfigPane',
                     cssClass: 'toggle-config-pane',
                     cssClassIcon: 'ico-arrow-r-bracket',
                     buttonId: null
@@ -1330,6 +1345,14 @@
                 configPanel_rules: "Conditional Rules",
 
                 lockTooltip: "This area is locked",
+
+                command_undo: "Undo",
+                command_redo: "Redo",
+                command_ruleLegend: "Active rules",
+                command_previewMode: "Preview",
+                command_buildMode: "Back to build mode",
+                command_toggleBuildPane: "Toggle build pane",
+                command_toggleConfigPane: "Toggle settings pane"
             };
 
             /**

@@ -82,6 +82,7 @@ componyx.UI.form_modules.BuildPanelManager = class BuildPanelManager
                 hasIcon: true,
                 cssClassIcon: 'ico-plus',
                 cssClass: this.form.getCssClass(this.#classOption.BUILD_BLOCK_INSERT),
+                tooltip: this.form.labels.addItemPrefix + buildBlock.label,
                 command: this.form.insertBuildBlock.bind(this.form, buildBlock)
             });
 

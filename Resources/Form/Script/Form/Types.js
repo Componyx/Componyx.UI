@@ -1546,8 +1546,9 @@ class Command
      * @param {Function} [properties.isVisible] Gets or sets a predicate function that returns `true` when this button should be shown. No value set means always visible.
      * @param {Function} [properties.isEnabled]  Gets or sets a predicate function that returns `true` when this button should be enabled; return `false` to disable it. No value set means always enabled.
      * @param {String} [properties.shortcutKey]  Gets or sets the keyboard shortcut key in combination with the CTRL key for this button (e.g. 'z' for undo).
-     * @param {String} [properties.cssClass=''] Gets or sets the CSS class name for the button.
-     * @param {String} [properties.cssClassIcon='ico-undo'] Gets or sets the CSS class name for the icon to display.
+     * @param {String} [properties.tooltip] Gets or sets the tooltip of the command button. A value starting with ':' is looked up in the form labels (e.g. ':commandUndo').
+     * @param {String} [properties.cssClass] Gets or sets the CSS class name for the button.
+     * @param {String} [properties.cssClassIcon] Gets or sets the CSS class name for the icon to display.
      * @param {Object} [properties.events=null] Gets or sets the events of the button component.
      * @param {String|null} [properties.buttonId=null] Gets or sets the id of the button component from which the settings are cloned.
      * @param {String|null} [properties.boxId=null] - Gets or sets the id of the box or dialog that the command button expands.
@@ -1583,6 +1584,12 @@ class Command
          * @type {string}
          */
         this.shortcutKey = '';
+
+        /**
+         * Gets or sets the tooltip of the command button. A value starting with ':' is looked up in the form labels (e.g. ':commandUndo').
+         * @type {string}
+         */
+        this.tooltip = '';
 
         /**
          * Gets or sets the CSS class name for the button.

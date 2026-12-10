@@ -196,7 +196,7 @@ declare namespace componyx
             * @property [actionValueHint=Enter a Value] - <p>Gets or sets the label for the 'Set Value' action hint in the Rules configuration panel.</p>
             * @property [actionExpressionHint=Enter an Expression] - <p>Gets or sets the label for the 'Set Expression' action in the Rules configuration panel.</p>
             * @property [expressionUnknownField=[Unknown field: {0}]] - <p>Gets or sets the text shown in preview mode when an expression refers to a field that doesn't exist. The {0} tag gets replaced with the field name.</p>
-            * @property[expressionScore=Score] - <p>Gets or sets the label for the total score in the field combo-box of the expression input.</p>
+            * @property [expressionScore=Score] - <p>Gets or sets the label for the total score in the field combo-box of the expression input.</p>
             * @property [componentPanelHeader={0} Configuration] - <p>Gets or sets the label for the component configuration panel header. The {0} tag gets replaced with the name of the component.</p>
             * @property [textbox=Textbox] - <p>Gets or sets the label for the friendly name when the field input type is a textbox element.</p>
             * @property [textarea=Textarea] - <p>Gets or sets the label for the friendly name when the field input type is a textarea element.</p>
@@ -264,6 +264,13 @@ declare namespace componyx
             * @property [confirmDialogHeader=Confirmation] - <p>Gets or sets the header label for the confirmation dialog.</p>
             * @property [ruleLegendTitle=Active rules ({0})] - <p>Gets or sets the title of the rule legend dialog in preview mode. The {0} tag gets replaced with the number of active rules.</p>
             * @property [ruleLegendEmpty=No rules are active.] - <p>Gets or sets the message displayed in the rule legend dialog when no rules are active.</p>
+            * @property [command_undo=Undo] - <p>Gets or sets the tooltip of the undo command.</p>
+            * @property [command_redo=Redo] - <p>Gets or sets the tooltip of the redo command.</p>
+            * @property [command_ruleLegend=Active rules] - <p>Gets or sets the tooltip of the rule legend command.</p>
+            * @property [command_previewMode=Preview] - <p>Gets or sets the tooltip of the preview mode command.</p>
+            * @property [command_buildMode=Back to build mode] - <p>Gets or sets the tooltip of the build mode command.</p>
+            * @property [command_toggleBuildPane=Toggle build pane] - <p>Gets or sets the tooltip of the build pane toggle command.</p>
+            * @property [command_toggleConfigPane=Toggle settings pane] - <p>Gets or sets the tooltip of the settings pane toggle command.</p>
             * @property [previous=Previous] - <p>Gets or sets the label for the previous section button.</p>
             * @property [next=Next] - <p>Gets or sets the label for the next section button.</p>
             * @property [submit=Submit] - <p>Gets or sets the label for the submit button.</p>
@@ -1970,6 +1977,7 @@ declare namespace componyx
              * @param [properties.isVisible] - <p>Gets or sets a predicate function that returns <code>true</code> when this button should be shown. No value set means always visible.</p>
              * @param [properties.isEnabled] - <p>Gets or sets a predicate function that returns <code>true</code> when this button should be enabled; return <code>false</code> to disable it. No value set means always enabled.</p>
              * @param [properties.shortcutKey] - <p>Gets or sets the keyboard shortcut key in combination with the CTRL key for this button (e.g. 'z' for undo).</p>
+             * @param [properties.tooltip] - <p>Gets or sets the tooltip of the command button. A value starting with ':' is looked up in the form labels (e.g. ':command_undo').</p>
              * @param [properties.cssClass = ''] - <p>Gets or sets the CSS class name for the button.</p>
              * @param [properties.cssClassIcon = 'ico-undo'] - <p>Gets or sets the CSS class name for the icon to display.</p>
              * @param [properties.events = null] - <p>Gets or sets the events of the button component.</p>
@@ -1984,6 +1992,7 @@ declare namespace componyx
                     isVisible?: (...params: any[]) => any;
                     isEnabled?: (...params: any[]) => any;
                     shortcutKey?: string;
+                    tooltip?: string;
                     cssClass?: string;
                     cssClassIcon?: string;
                     events?: any;
@@ -2010,6 +2019,10 @@ declare namespace componyx
                  * <p>Gets or sets the keyboard shortcut key in combination with the CTRL key for this button (e.g. 'z' for undo).</p>
                  */
                 shortcutKey: string;
+                /**
+                 * <p>Gets or sets the tooltip of the command button. A value starting with ':' is looked up in the form labels (e.g. ':command_undo').</p>
+                 */
+                tooltip: string;
                 /**
                  * <p>Gets or sets the CSS class name for the button.</p>
                  */

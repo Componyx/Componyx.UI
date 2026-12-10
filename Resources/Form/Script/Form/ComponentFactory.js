@@ -127,11 +127,14 @@ componyx.UI.form_modules.ComponentFactory = class ComponentFactory
 
     addTooltip(id, config)
     {
-        let key = config.key,
+        let key = config.shortcutKey,
             text = config.tooltip || '';
 
-        if (key && !config.tooltip)
-            text += ` (Ctrl+${key.toUpperCase()})`;
+        if (text.startsWith(':') && this.form.labels[text.slice(1)]) // a label key, looked up in the form labels
+            text = this.form.labels[text.slice(1)];
+
+        if (key)
+            text = `${text} (Ctrl+${key.toUpperCase()})`.trim();
 
         if (text)
         {
