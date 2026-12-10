@@ -134,7 +134,16 @@ componyx.UI.form_modules.ComponentFactory = class ComponentFactory
             text = this.form.labels[text.slice(1)];
 
         if (key)
-            text = `${text} (Ctrl+${key.toUpperCase()})`.trim();
+        {
+            let parts = key.toLowerCase().split('+');
+
+            if (parts.length === 1) // no modifier given, the button assumes ctrl
+                parts.unshift('ctrl');
+
+            let combo = parts.map(part => part.charAt(0).toUpperCase() + part.slice(1)).join('+'); // capitalize each part, e.g. 'ctrl+alt+p' becomes 'Ctrl+Alt+P'
+
+            text = `${text} (${combo})`.trim();
+        }
 
         if (text)
         {

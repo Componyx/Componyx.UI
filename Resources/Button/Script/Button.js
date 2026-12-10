@@ -1192,10 +1192,33 @@
             if (e.altKey) parts.push('alt');
             if (e.shiftKey) parts.push('shift');
 
-            if (e.key)
-                parts.push(e.key.toLowerCase());
+            let key = e.key;
+
+            if (isMac && e.altKey && (e.code.startsWith('Key') || e.code.startsWith('Digit'))) // on Mac, Option changes e.key (Option+P gives π), so take the key from e.code ('KeyP', 'Digit1')
+                key = e.code.replace('Key', '').replace('Digit', '');
+
+            if (key)
+                parts.push(key.toLowerCase());
 
             return parts.join('+');
+        }
+
+        /**
+         * Normalizes a shortcut key to the order ctrl, alt, shift, key. If no modifier is provided, `ctrl` is assumed.
+         * @param {string} shortcutKey
+         * @returns {string}
+         * @ignore
+         */
+        function normalizeKey(shortcutKey)
+        {
+            const parts = shortcutKey.toLowerCase().split('+'),
+                key = parts.pop(),
+                modifiers = ['ctrl', 'alt', 'shift'].filter(modifier => parts.includes(modifier));
+
+            if (modifiers.length === 0)
+                modifiers.push('ctrl');
+
+            return [...modifiers, key].join('+');
         }
 
         /**
@@ -1268,11 +1291,8 @@
                 if (!button.shortcutKey)
                     return;
 
-                let key = button.shortcutKey.toLowerCase(),
+                let key = normalizeKey(button.shortcutKey),
                     doc = button.element.ownerDocument;
-
-                if (!/^(ctrl|alt|shift)\+/.test(key))
-                    key = 'ctrl+' + key;
 
                 if (!shortcutButtons.has(key))
                     shortcutButtons.set(key, new Set());
@@ -1293,11 +1313,8 @@
                 if (!button.shortcutKey)
                     return;
 
-                let key = button.shortcutKey.toLowerCase(),
+                let key = normalizeKey(button.shortcutKey),
                     doc = button.element.ownerDocument;
-
-                if (!/^(ctrl|alt|shift)\+/.test(key))
-                    key = 'ctrl+' + key;
 
                 shortcutButtons.get(key)?.delete(button);
 
