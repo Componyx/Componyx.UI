@@ -134,18 +134,18 @@ These integrations are optional. The client-side UI components can be used indep
 
 ```text
 Componyx.UI/
-├── Build/              Build Scripts for minifying and bundeling scripts and CSS.
+├── Build/              Build Scripts for minifying and bundling scripts and CSS.
 ├── Data/               Data like IconPacks, JSDOC Template and Utils.
 ├── Docs/               Development documentation.
 ├── NET/                .NET integration and C# source.
-├── NodeBackend/        NodeJS backend source files.
+├── node-backend/       Node.js backend source files.
 ├── Resources/          JavaScript, CSS and other embedded resources
 ├── TypeDefinitions/    TypeScript definition files for VS intellisense.
 ├── README.md
 └── LICENSE
 ```
 
-For information about building the repository from source, see [`docs/BUILD.md`](docs/BUILD.md).
+For information about building the repository from source, see [`Docs/BUILD.md`](Docs/BUILD.md).
 
 ---
 
@@ -155,7 +155,7 @@ The repository contains the source code and build tooling used to develop and pa
 
 The build process bundles and minifies the client-side JavaScript and CSS resources and prepares the resources used by the .NET integration.
 
-See [`docs/BUILD.md`](docs/BUILD.md) for development and build instructions.
+See [`Docs/BUILD.md`](Docs/BUILD.md) for development and build instructions.
 
 ---
 
@@ -164,16 +164,6 @@ See [`docs/BUILD.md`](docs/BUILD.md) for development and build instructions.
 Full documentation, examples and API reference are available at:
 
 **[componyx.com](https://componyx.com)**
-
----
-
-## Third-party notices
-
-Some icons in Componyx.UI are based on [Lucide](https://lucide.dev).
-
-[full ISC license text from lucide.dev/license]
-
-[full MIT license text for the Feather-derived icons, from the same page]
 
 ---
 
@@ -186,3 +176,53 @@ Componyx.UI is free to use in production, for personal and commercial projects a
 What you may not do is resell, rebrand, or distribute Componyx.UI as your own product, library, or framework. A product whose main purpose is letting others build general-purpose forms, such as an online form builder or survey tool, is licensed separately.
 
 See ['LICENSE'](LICENSE) for the full terms. Not sure whether your use is covered? [Contact us](https://componyx.com/contact/license).
+
+---
+
+## Third-party notices
+
+Some icons in Componyx.UI are from [IcoMoon Free](https://icomoon.io) by Keyamoon, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Some of them may have been modified.
+
+Some icons in Componyx.UI are based on [Lucide](https://lucide.dev), under the licenses below.
+
+```text
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+```text
+The MIT License (MIT) (for portions derived from Feather)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
