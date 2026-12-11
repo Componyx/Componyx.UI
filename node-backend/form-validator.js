@@ -8,8 +8,8 @@
 
 // Port of Componyx.UI.FormValidator (C#).
 
-import { getNode, hasKey, isObject } from './form-values.js';
-import { RuleEvaluator } from './rule-evaluator.js';
+import { getNode, hasKey, isObject } from './form-validator/form-values.js';
+import { RuleEvaluator } from './form-validator/rule-evaluator.js';
 
 /**
 * Data type options, the subset of componyx.UI.Validator.DataTypeOption that is validated on the server.
