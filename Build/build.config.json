@@ -12,7 +12,7 @@
     "../README.md",
     "../LICENSE",
     "../componyx.html-data.json",
-    "../NodeBackend"
+    "../node-backend"
 
   ],
   "scriptOrder": [ "Library.js", "Base.js", "UIResourcePath.js", "ResponsiveTemplates.js", "NavigationManager.js", "Sanitizer.js" ],
