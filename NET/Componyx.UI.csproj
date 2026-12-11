@@ -74,8 +74,8 @@
     <None Include="..\Resources\Base\Script\UIResourcePath.js">
       <Link>Base\Resources\Script\UIResourcePath.js</Link>
     </None>
-    <None Include="..\NodeBackend\**\*.js">
-      <Link>NodeBackend\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    <None Include="..\node-backend\**\*.js">
+      <Link>node-backend\%(RecursiveDir)%(Filename)%(Extension)</Link>
     </None>
     <None Include="..\TypeDefinitions\**\*.ts">
       <Link>TypeDefinitions\%(RecursiveDir)%(Filename)%(Extension)</Link>
