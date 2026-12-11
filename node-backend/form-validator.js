@@ -55,7 +55,7 @@ const _integerPattern = /^\s*[+-]?\d+\s*$/,
  * @param {function(object): boolean} [isActive] An extra check whether a field is validated (default: all fields).
  * @returns {{ isValid: boolean, errors: Object<string, number[]> }} The validation result with the failed rule types per value path.
  * @example
- * import { validate } from './form-validator.js';
+ * import { validate } from '@componyx/ui/node-backend/form-validator.js';
  *
  * const result = validate(definitionJson, valuesJson);
  *
