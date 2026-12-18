@@ -2157,7 +2157,7 @@ declare namespace componyx
             }
         }
 
-        interface Form extends Omit<componyx.UI.base.methods, 'render' | 'postRender' | 'destroy' | 'cloneProperties'> { }
+        interface Form extends Omit<componyx.UI.base.methods, 'render' | 'postRender' | 'destroy' | 'getCssClass' | 'cloneProperties'> { }
         /**
          * <p>Form class.</p>
          */
@@ -3328,12 +3328,6 @@ declare namespace componyx
              * @param updateProperty - <p>A value indicating if the lineBreak property is also updated.</p>
              */
             removeLineBreak(field: componyx.UI.Form.Field | componyx.UI.Form.FieldSet, updateProperty?: boolean): void;
-            /**
-             * <p>Gets the css class if it exists and otherwise the default css class.</p>
-             * @param cssClassValue - <p>The default css class value (one of the classOption values).</p>
-             * @returns <p>The css class.</p>
-             */
-            getCssClass(cssClassValue: string): string;
             /**
              * <p>Enables or disables remove buttons for root fieldSets, at least one fieldSet is required. Locked field sets stay disabled.</p>
              */

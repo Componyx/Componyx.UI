@@ -4283,15 +4283,6 @@
         }
 
         /**
-        * Gets the css class if it exists and otherwise the default css class.
-        * @returns {String} The css class.
-        */
-        getCssClass(cssClassValue)
-        {
-            return super.getCssClass(this.classOption, cssClassValue);
-        }
-
-        /**
          * Enables or disables remove buttons for root fieldSets, at least one fieldSet is required. Locked field sets stay disabled.
          */
         updateRemoveButtonState()

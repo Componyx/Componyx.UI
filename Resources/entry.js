@@ -57,6 +57,7 @@ import "C:/Users/edaan/source/repos/componyx.ui/Resources/BookmarkSpy/Script/Boo
 import "C:/Users/edaan/source/repos/componyx.ui/Resources/Box/Script/Box.min.js";
 import "C:/Users/edaan/source/repos/componyx.ui/Resources/Button/Script/Button.min.js";
 import "C:/Users/edaan/source/repos/componyx.ui/Resources/Carousel/Script/Carousel.min.js";
+import "C:/Users/edaan/source/repos/componyx.ui/Resources/Chart/Script/Chart.min.js";
 import "C:/Users/edaan/source/repos/componyx.ui/Resources/ColorButton/Script/ColorButton.min.js";
 import "C:/Users/edaan/source/repos/componyx.ui/Resources/ColorPicker/Script/ColorPicker.min.js";
 import "C:/Users/edaan/source/repos/componyx.ui/Resources/ComboBox/Script/ComboBox.min.js";

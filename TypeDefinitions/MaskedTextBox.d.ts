@@ -2,7 +2,7 @@ declare namespace componyx
 {
     namespace UI
     {
-        interface MaskedTextBox extends Omit<componyx.UI.base.methods, 'render' | 'destroy' | 'cloneProperties' | 'postRender'> { }
+        interface MaskedTextBox extends Omit<componyx.UI.base.methods, 'render' | 'destroy' | 'getCssClass' | 'cloneProperties' | 'postRender'> { }
         /**
          * <p>MaskedTextBox class.</p>
          */

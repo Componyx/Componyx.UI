@@ -1663,17 +1663,13 @@
         }
 
         /**
-        * Gets the css class if it exists and otherwise the default css class.
-        * @returns {String} The css class.
-        * @ignore
-        */
-        this.getCssClass = (cssClassValue) =>
+         * Gets the css class if it exists and otherwise the default css class.
+         * @param {String} cssClassValue The default css class (a value of the classOption object).
+         * @returns {String} The css class.
+         */
+        this.getCssClass = function (cssClassValue)
         {
-            const classOption = _instance.classOption;
-            const key = Object.keys(classOption).find(key => classOption[key] === cssClassValue);
-            const propertyName = key.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(''); // Convert enum key to a proper property format (e.g., 'BUILD_PANE' -> 'BuildPane')
-
-            return _instance[`cssClass${propertyName}`] || cssClassValue;
+            return $base.methods.getCssClass.call(_instance, _instance.classOption, cssClassValue);
         }
 
         /**

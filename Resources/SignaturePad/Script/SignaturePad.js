@@ -364,7 +364,7 @@
                 tag: 'svg',
                 isSvg: true,
                 attrs: {
-                    class: this.#getCssClass(this.classOption.PAD),
+                    class: this.getCssClass(this.classOption.PAD),
                     role: 'img',
                     'aria-label': this.label,
                     fill: 'none',
@@ -388,7 +388,7 @@
             this.#clearButton.clone($UI.store[this.clearButtonId], this);
             this.#clearButton.hasIcon = true;
             this.#clearButton.transparent = true;
-            this.#clearButton.cssClass = this.#clearButton.cssClass || this.#getCssClass(this.classOption.CLEAR);
+            this.#clearButton.cssClass = this.#clearButton.cssClass || this.getCssClass(this.classOption.CLEAR);
             this.#clearButton.command = (e) => this.#clearCommand(e);
             this.#clearButton.disabled = this.#disabled || this.#readOnly || this.isEmpty();
             this.#clearButton.events.onPostRender.priorityAdd(() => { this.isReady(); }, null);
@@ -585,8 +585,8 @@
         {
             const locked = this.#disabled || this.#readOnly;
 
-            this.classList.toggle(this.#getCssClass(this.classOption.EMPTY), this.isEmpty());
-            this.classList.toggle(this.#getCssClass(this.classOption.DISABLED), this.#disabled);
+            this.classList.toggle(this.getCssClass(this.classOption.EMPTY), this.isEmpty());
+            this.classList.toggle(this.getCssClass(this.classOption.DISABLED), this.#disabled);
 
             if (this.#input)
                 this.#input.disabled = this.#disabled;
@@ -598,11 +598,6 @@
                 this.#clearButton.disable();
             else
                 this.#clearButton.enable();
-        }
-
-        #getCssClass(cssClassValue)
-        {
-            return super.getCssClass(this.classOption, cssClassValue);
         }
     }
 

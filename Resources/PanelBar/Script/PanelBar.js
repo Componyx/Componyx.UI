@@ -117,7 +117,7 @@
         updatePanelTitle(panel, title)
         {
             let panelEl = (panel instanceof HTMLElement) ? panel : (typeof panel === 'string') ? this.getPanelById(panel).element : panel.element,
-                cssClass = this.#getCssClass(this.classOption.TITLE),
+                cssClass = this.getCssClass(this.classOption.TITLE),
                 headerTitleEl = panelEl.querySelector(`header .${cssClass}`);
 
             if (typeof title === 'string')
@@ -156,7 +156,7 @@
         toggleExpandPanel(panel)
         {
             const panelEl = (panel instanceof HTMLElement) ? panel : (typeof panel === 'string') ? this.getPanelById(panel).element : panel.element,
-                cssClass = this.#getCssClass(this.classOption.EXPANDED);
+                cssClass = this.getCssClass(this.classOption.EXPANDED);
 
             if (panelEl.classList.contains(cssClass))
                 this.collapsePanel(panel);
@@ -173,7 +173,7 @@
         expandPanel(panel, instant=false)
         {
             const panelEl = (panel instanceof HTMLElement) ? panel : (typeof panel === 'string') ? this.getPanelById(panel).element : panel.element,
-                cssClass = this.#getCssClass(this.classOption.EXPANDED);
+                cssClass = this.getCssClass(this.classOption.EXPANDED);
 
             panel = this.getPanelByElement(panelEl);
 
@@ -203,7 +203,7 @@
         collapsePanel(panel, instant = false)
         {
             const panelEl = (panel instanceof HTMLElement) ? panel : (typeof panel === 'string') ? this.getPanelById(panel).element : panel.element,
-                cssClass = this.#getCssClass(this.classOption.EXPANDED);
+                cssClass = this.getCssClass(this.classOption.EXPANDED);
 
             if (instant)
             {
@@ -228,7 +228,7 @@
         disablePanel(panel)
         {
             const panelEl = (panel instanceof HTMLElement) ? panel : (typeof panel === 'string') ? this.getPanelById(panel).element : panel.element,
-                cssClass = this.#getCssClass(this.classOption.DISABLED);
+                cssClass = this.getCssClass(this.classOption.DISABLED);
 
             panelEl.classList.add(cssClass);
             panelEl.inert = true;
@@ -242,7 +242,7 @@
         enablePanel(panel)
         {
             const panelEl = (panel instanceof HTMLElement) ? panel : (typeof panel === 'string') ? this.getPanelById(panel).element : panel.element,
-                cssClass = this.#getCssClass(this.classOption.DISABLED);
+                cssClass = this.getCssClass(this.classOption.DISABLED);
 
             panelEl.classList.remove(cssClass);
             panelEl.inert = false;
@@ -255,7 +255,7 @@
          */
         collapseAllPanels(instant = false)
         {
-            const cssClass = this.#getCssClass(this.classOption.EXPANDED);
+            const cssClass = this.getCssClass(this.classOption.EXPANDED);
 
             this.panels.forEach((panel) =>
             {
@@ -364,19 +364,19 @@
             const panelEl = $lib.element(this.element, '', '', '',
                 {
                     "id": (!$lib.isEmpty(panel.id)) ? `${this.id}_${panel.id}` : undefined,
-                    "class": this.#getCssClass(this.classOption.PANEL),
+                    "class": this.getCssClass(this.classOption.PANEL),
                     "style": panel.style || undefined
                 }),
-                headerTitleEl = $lib.element('', '', 'span', panel.title, { "class": this.#getCssClass(this.classOption.TITLE) }),
+                headerTitleEl = $lib.element('', '', 'span', panel.title, { "class": this.getCssClass(this.classOption.TITLE) }),
                 headerEl = $lib.element(panelEl, '', 'header', headerTitleEl),
-                contentEl = $lib.element(panelEl, '', '', '', { "class": this.#getCssClass(this.classOption.CONTENT) });
+                contentEl = $lib.element(panelEl, '', '', '', { "class": this.getCssClass(this.classOption.CONTENT) });
 
             if (panel.cssClass)
                 panelEl.classList.add(panel.cssClass);
 
             if (panel.hasIcon)
             {
-                let iconEl = $lib.element(headerEl, headerTitleEl, 'i', '', { "class": this.#getCssClass(this.classOption.ICON) });
+                let iconEl = $lib.element(headerEl, headerTitleEl, 'i', '', { "class": this.getCssClass(this.classOption.ICON) });
 
                 if (panel.cssClassIcon)
                     iconEl.classList.add(panel.cssClassIcon);
@@ -402,17 +402,12 @@
 
             if (panel.disabled)
             {
-                let cssClass = this.#getCssClass(this.classOption.DISABLED);
+                let cssClass = this.getCssClass(this.classOption.DISABLED);
                 panelEl.classList.add(cssClass);
                 panelEl.inert = true;
             }
 
             this.#bindEvents(panelEl, headerEl);
-        }
-
-        #getCssClass(cssClassValue)
-        {
-            return super.getCssClass(this.classOption, cssClassValue);
         }
 
         #bindEvents(panelEl, headerEl)
@@ -434,7 +429,7 @@
         #focus(event)
         {
             const focusedEl = event.target,
-                cssClass = this.#getCssClass(this.classOption.PANEL);
+                cssClass = this.getCssClass(this.classOption.PANEL);
 
             if (this.contains(focusedEl))
             {

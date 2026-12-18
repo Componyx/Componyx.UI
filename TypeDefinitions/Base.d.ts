@@ -811,15 +811,21 @@ declare namespace componyx
                  */
                 destroy(keepEvents: boolean, removeElement?: boolean): void;
                 /**
+                 * <p>Gets the css class if it exists and otherwise the default css class.</p>
+                 * @param cssClassValue - <p>The default css class (a value of the classOption object).</p>
+                 * @returns <p>The css class.</p>
+                 */
+                getCssClass(cssClassValue: string): string;
+            }
+            interface methods
+            {
+                /**
                  * <p>Gets the CSS class name from the component property if it exists, otherwise returns the default CSS class.</p>
                  * @param classOption - <p>Object containing class options.</p>
                  * @param cssClassValue - <p>Default CSS class value.</p>
                  * @returns <p>The resolved CSS class name.</p>
                  */
                 getCssClass(classOption: any, cssClassValue: string): string;
-            }
-            interface methods
-            {
                 /**
                  * <p>Handles attribute mutations, updates corresponding properties, and triggers a single render after all mutations are processed.</p>
                  * @param mutations - <p>An array of mutation records containing details of the observed attribute changes.</p>

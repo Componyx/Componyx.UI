@@ -227,15 +227,6 @@
             super.destroy(keepEvents, removeElement);
         }
 
-        /**
-        * Gets the css class if it exists and otherwise the default css class.
-        * @returns {String} The css class.
-        */
-        getCssClass(cssClassValue)
-        {
-            return super.getCssClass(this.classOption, cssClassValue);
-        }
-
         #preRender()
         {
             let script = [];

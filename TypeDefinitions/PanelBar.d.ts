@@ -2,7 +2,7 @@ declare namespace componyx
 {
     namespace UI
     {
-        interface PanelBar extends Omit<componyx.UI.base.methods, 'render' | 'destroy' | 'cloneProperties' | 'postRender'> { }
+        interface PanelBar extends Omit<componyx.UI.base.methods, 'render' | 'destroy' | 'getCssClass' | 'cloneProperties' | 'postRender'> { }
         /**
          * <p>PanelBar class.</p>
          */

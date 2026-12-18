@@ -1871,15 +1871,14 @@ componyx.UI.base = {};
         }
 
         /**
-         * Gets the CSS class name from the component property if it exists, otherwise returns the default CSS class.
-         * @param {Object} classOption Object containing class options.
-         * @param {string} cssClassValue Default CSS class value.
-         * @returns {string} The resolved CSS class name.
-         * @function
-         */
-        getCssClass(classOption, cssClassValue)
+        * Gets the css class if it exists and otherwise the default css class.
+        * @param {String} cssClassValue The default css class (a value of the classOption object).
+        * @returns {String} The css class.
+        * @function
+        */
+        getCssClass(cssClassValue)
         {
-            return $base.methods.getCssClass.call(this, classOption, cssClassValue);
+            return $base.methods.getCssClass.call(this, this.classOption, cssClassValue);
         }
 
         /**
@@ -3196,16 +3195,17 @@ componyx.UI.base = {};
 
             for (const key in properties)
             {
-                const value = properties[key];
-                const prev = instance[key];
+                const value = properties[key],
+                    prev = instance[key],
+                    isArray = Array.isArray(value);
 
                 if (value === null || typeof value !== 'object')
                     instance[key] = value; // primitive or null assigned directly
-                else if (Array.isArray(value) || $lib.isPlainObject(value, true))
+                else if (isArray || $lib.isPlainObject(value, true))
                 {
                     const report = { changed: false };
                     instance[key] = $lib.clone({
-                        target: Array.isArray(value) ? instance[key] || [] : instance[key] || {},
+                        target: isArray ? [] : instance[key] || {},
                         source: value,
                         deep: true,
                         overwrite: true,
@@ -3215,10 +3215,10 @@ componyx.UI.base = {};
                         report: report
                     }); // deep clone arrays/objects
 
-                    if (!changed && report.changed)
+                    if (isArray || (!changed && report.changed))
                         changed = true;
 
-                    continue; // report already tells us definitively whether this key changed, skip the reference check below
+                    continue; // arrays always count as changed, for objects the report tells us; skip the reference check below
                 }
                 else
                     instance[key] = value; // assign class instances, natives, etc by reference

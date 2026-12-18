@@ -2,7 +2,7 @@ declare namespace componyx
 {
     namespace UI
     {
-        interface PieChart extends Omit<componyx.UI.base.methods, 'render' | 'destroy' | 'cloneProperties' | 'postRender'> { }
+        interface PieChart extends Omit<componyx.UI.base.methods, 'render' | 'destroy' | 'getCssClass' | 'cloneProperties' | 'postRender'> { }
         /**
          * <p>PieChart class.</p>
          * @param id - <p>The id of the component.</p>
@@ -37,18 +37,6 @@ declare namespace componyx
              * <p>Renders the component.</p>
              */
             render(): void;
-            /**
-             * <p>Destroys the component.</p>
-             * @param keepEvents - <p>A value indicating if component events should be kept.</p>
-             * @param [removeElement = true] - <p>A value indicating if the corresponding HTML Element should be removed.</p>
-             */
-            destroy(keepEvents: boolean, removeElement?: boolean): void;
-            /**
-             * <p>Gets the css class if it exists and otherwise the default css class.</p>
-             * @param cssClassValue - <p>The class option key to look up.</p>
-             * @returns <p>The css class.</p>
-             */
-            getCssClass(cssClassValue: string): string;
             /**
              * <p>Gets or sets the shape of the pie chart (PIE or DONUT).</p>
             */

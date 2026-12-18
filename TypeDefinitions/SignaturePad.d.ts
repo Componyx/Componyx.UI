@@ -101,12 +101,6 @@ declare namespace componyx
              */
             render(): void;
             /**
-             * Destroys the component.
-             * @param keepEvents - A value indicating if component events should be kept.
-             * @param removeElement - A value indicating if the corresponding HTML Element should be removed (default: true).
-             */
-            destroy(keepEvents?: boolean, removeElement?: boolean): void;
-            /**
              * Renders the current value on the drawing area and in the input.
              */
             renderValue(): void;
