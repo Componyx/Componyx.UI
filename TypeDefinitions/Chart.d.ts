@@ -26,6 +26,8 @@ declare namespace componyx
                 readonly AREA: string;
                 readonly DOT: string;
                 readonly NEGATIVE: string;
+                readonly GAP: string;
+                readonly FADE_IN: string;
                 readonly GRID_LINE: string;
                 readonly AXIS: string;
                 readonly AXIS_LABEL: string;
@@ -73,8 +75,9 @@ declare namespace componyx
             */
             showLegend: boolean;
             /**
-             * <p>Gets or sets a value indicating whether bars animate to their new size: from zero on the first render and from their previous size on every next render.
-             * Bars that keep their size don't move. The duration is set with the CSS variable --chart-animation-duration.</p>
+             * <p>Gets or sets a value indicating whether bars and dots animate to their new position: from zero on the first render and from their previous position on every next render.
+             * Bars and dots that keep their position don't move. Lines and areas that changed fade in after the bars and dots have moved.
+             * The duration is set with the CSS variable --chart-animation-duration.</p>
             */
             animate: boolean;
             /**
@@ -135,7 +138,7 @@ declare namespace componyx
                     id?: string;
                     name?: string;
                     type?: componyx.UI.Chart.DatasetTypeOption;
-                    values?: number[];
+                    values?: (number | null)[];
                     color?: string;
                     endColor?: string;
                     colors?: string[];
@@ -155,9 +158,9 @@ declare namespace componyx
                 */
                 type: componyx.UI.Chart.DatasetTypeOption;
                 /**
-                 * <p>Gets or sets the values, one per category.</p>
+                 * <p>Gets or sets the values, one per category. Use null for a category without data: a bar is left out and a line or area gets a gap.</p>
                 */
-                values: number[];
+                values: (number | null)[];
                 /**
                  * <p>Gets or sets the CSS color value of the dataset.</p>
                 */
