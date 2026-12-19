@@ -92,6 +92,11 @@
         }
     }
 
+    & .lines.fade-in /* waits until the bars and dots have moved, then fades in */
+    {
+        animation: chart-fade-in 0.3s ease-out var(--chart-animation-duration) both;
+    }
+
     & .dot
     {
         position: absolute;
@@ -101,6 +106,7 @@
         border-radius: 50%;
         transform: translate(-50%, -50%); /* centered on its point */
         background: var(--color);
+        transition: top var(--chart-animation-duration) ease-out; /* only runs when the JS gives a dot a start position first, see animate */
     }
 
     & .axis
@@ -228,4 +234,10 @@
         align-items: center;
         justify-content: flex-end;
     }
+}
+
+@keyframes chart-fade-in
+{
+    from { opacity: 0; }
+    to { opacity: 1; }
 }

@@ -18,8 +18,12 @@
         #axisMin = 0; // the bottom of the value axis, 0 or a negative value
         #axisMax = 0; // the top of the value axis
         #positions = new Map(); // the last height (or width) per bar, kept between renders so a bar can animate from its old size
+        #dotPositions = new Map(); // the last top per dot, kept between renders so a dot can move from its old position
+        #linePaths = new Map(); // the last path per line or area dataset, to see if the lines changed
         #positionCategories = null; // the categories the positions belong to
-        #animations = [];
+        #linesElement = null; // the SVG with the lines and areas of the current render
+        #linesChanged = false; // a value indicating whether a line or area changed in the current render, so the lines fade in
+        #animations = []; // the functions that give the bars and dots their new position in #startAnimations
         #itemElements = new Map(); // the bars and dots of the current render, by item key
         #hoveredItemKey = null;
 
@@ -42,6 +46,7 @@
                 DOT: 'dot',
                 NEGATIVE: 'negative',
                 GAP: 'gap',
+                FADE_IN: 'fade-in',
                 GRID_LINE: 'grid-line',
                 AXIS: 'axis',
                 AXIS_LABEL: 'axis-label',
@@ -100,8 +105,9 @@
             this.showLegend = true;
 
             /**
-             * Gets or sets a value indicating whether bars animate to their new size: from zero on the first render and from their previous size on every next render.
-             * Bars that keep their size don't move. The duration is set with the CSS variable --chart-animation-duration.
+             * Gets or sets a value indicating whether bars and dots animate to their new position: from zero on the first render and from their previous position on every next render.
+             * Bars and dots that keep their position don't move. Lines and areas that changed fade in after the bars and dots have moved.
+             * The duration is set with the CSS variable --chart-animation-duration.
              * @type {Boolean}
              */
             this.animate = true;
@@ -181,11 +187,14 @@
         {
             this.#plot = null;
             this.#tooltipManager = null;
+            this.#linesElement = null;
             this.#itemElements = new Map();
 
             if (removeElement) // a real destroy; a re-render calls destroy(true, false) and must keep the positions and hovered item
             {
                 this.#positions = new Map();
+                this.#dotPositions = new Map();
+                this.#linePaths = new Map();
                 this.#positionCategories = null;
                 this.#hoveredItemKey = null;
             }
@@ -194,7 +203,7 @@
         }
 
         /**
-        * Executes the post render procedure and shows the tooltip again when the pointer was on an item before the re-render.
+        * Executes the post render procedure, shows the tooltip again when the pointer was on an item before the re-render and starts the animations.
         * @function
         * @protected
         */
@@ -252,9 +261,10 @@
 
             const categories = JSON.stringify(this.categories);
 
-            if (categories !== this.#positionCategories) // other categories: the old positions mean nothing anymore, so the bars grow from zero
+            if (categories !== this.#positionCategories) // other categories: the old positions mean nothing anymore, so the bars grow and the dots rise from zero
             {
                 this.#positions = new Map();
+                this.#dotPositions = new Map();
                 this.#positionCategories = categories;
             }
 
@@ -397,7 +407,7 @@
             }
 
             this.#applyBarPosition(bar, isVertical, previous.start, previous.size);
-            this.#animations.push({ element: bar, isVertical, start, size });
+            this.#animations.push(() => { this.#applyBarPosition(bar, isVertical, start, size); });
         }
 
         /**
@@ -411,17 +421,24 @@
         }
 
         /**
-         * Gives every bar its new start and size. A bar that didn't change gets the same values again, so it doesn't move.
+         * Starts the animations: gives every bar and dot its new position and fades in the lines and areas when they changed.
+         * A bar or dot that didn't change gets the same position again, so it doesn't move.
          * @private
          */
         #startAnimations()
         {
+            if (!this.animate)
+                return;
+
+            if (this.#linesChanged)
+                this.#linesElement.classList.add(this.getCssClass(this.classOption.FADE_IN)); // the CSS waits until the bars and dots have moved, then fades the lines in
+
             if (this.#animations.length === 0)
                 return;
 
             this.#plot.offsetHeight; // reading a layout value makes the browser apply the start positions first, otherwise it only sees the new ones and there's nothing to animate
 
-            this.#animations.forEach(animation => { this.#applyBarPosition(animation.element, animation.isVertical, animation.start, animation.size); });
+            this.#animations.forEach(apply => apply());
             this.#animations = [];
         }
 
@@ -438,6 +455,7 @@
          * Draws the line and area datasets in an SVG laid over the plot. The SVG uses a 0-100 coordinate system that stretches with the plot,
          * so the points use the same percentages as the bars: the center of each category slot and the value as a percentage of the axis.
          * A null value (no data) leaves a gap: the line and area are drawn per segment of values without gaps.
+         * With animate on, the dots move like the bars and the lines and areas fade in afterwards when they changed.
          * @private
          */
         #createLines()
@@ -446,19 +464,40 @@
                 count = this.categories.length,
                 zeroY = 100 - this.#getPercentage(0); // the 0 line in SVG coordinates, where an area closes; 100 (the bottom) when the axis starts at 0
 
+            this.#linesElement = null;
+            this.#linesChanged = false;
+
             if (datasets.length === 0)
                 return;
 
             const svg = this.#createSvgElement('svg', this.#plot, { class: this.getCssClass(this.classOption.LINES), viewBox: '0 0 100 100', preserveAspectRatio: 'none' });
 
+            this.#linesElement = svg;
+
             datasets.forEach(dataset =>
             {
-                const segments = this.#getLineSegments(dataset, count);
+                const segments = this.#getLineSegments(dataset, count),
+                    pathKey = `${dataset.id ?? this.datasets.indexOf(dataset)}_${dataset.type}`;
+
+                dataset.values.forEach((value, index) =>
+                {
+                    if (value === null) // no data: when the value comes back, its dot rises from the 0 line instead of from its old position
+                        this.#dotPositions.delete(this.#getItemKey(dataset, index));
+                });
 
                 if (segments.length === 0) // only null values: nothing to draw
+                {
+                    this.#linePaths.delete(pathKey);
                     return;
+                }
 
-                const lines = segments.map(points => points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ')); // M: move to the first point of a segment, L: line to the next; the move to the next segment leaves the gap open
+                const lines = segments.map(points => points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ')), // M: move to the first point of a segment, L: line to the next; the move to the next segment leaves the gap open
+                    line = lines.join(' ');
+
+                if (this.#linePaths.get(pathKey) !== line) // a new or changed line, so the lines fade in
+                    this.#linesChanged = true;
+
+                this.#linePaths.set(pathKey, line);
 
                 if (dataset.type === Chart.DatasetTypeOption.AREA)
                 {
@@ -467,7 +506,7 @@
                     this.#createSvgElement('path', svg, { class: this.#getItemCssClass(this.classOption.AREA, dataset), d: area, style: `--color: ${dataset.color}` });
                 }
 
-                this.#createSvgElement('path', svg, { class: this.#getItemCssClass(this.classOption.LINE, dataset), d: lines.join(' '), 'vector-effect': 'non-scaling-stroke', style: `--color: ${dataset.color}` }); // keeps the line width when the SVG stretches
+                this.#createSvgElement('path', svg, { class: this.#getItemCssClass(this.classOption.LINE, dataset), d: line, 'vector-effect': 'non-scaling-stroke', style: `--color: ${dataset.color}` }); // keeps the line width when the SVG stretches
 
                 if (dataset.showDots === false)
                     return;
@@ -479,10 +518,34 @@
                         const dot = this.#createItemElement(this.#plot, this.classOption.DOT, dataset, point.index); // a div, an SVG circle would stretch into an ellipse
 
                         dot.style.left = `${point.x}%`;
-                        dot.style.top = `${point.y}%`;
+                        this.#setDotPosition(dot, this.#getItemKey(dataset, point.index), point.y, zeroY);
                     });
                 });
             });
+
+            if (this.animate && this.#linesChanged)
+                svg.style.opacity = 0; // hidden until #startAnimations starts the fade in, the CSS animation then sets the opacity
+        }
+
+        /**
+         * Sets the top of a dot as a percentage. With animate on, the dot first gets its previous top (or the 0 line when it has none)
+         * and the new one is set later in #startAnimations, like the bars.
+         * @private
+         */
+        #setDotPosition(dot, key, top, zeroY)
+        {
+            const previous = this.#dotPositions.get(key) ?? zeroY; // no previous position: rise from the 0 line
+
+            this.#dotPositions.set(key, top);
+
+            if (!this.animate)
+            {
+                dot.style.top = `${top}%`;
+                return;
+            }
+
+            dot.style.top = `${previous}%`;
+            this.#animations.push(() => { dot.style.top = `${top}%`; });
         }
 
         /**
