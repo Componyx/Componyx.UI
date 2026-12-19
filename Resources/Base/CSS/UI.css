@@ -66,7 +66,6 @@
     --cui-ico-unlock: '\e931';
     --cui-ico-divider: '\e92a';
     --cui-ico-folder-closed: '\e92b';
-    --cui-ico-pie-chart: '\e92d';
     --cui-ico-sigma: '\f001';
 }
 
@@ -256,7 +255,6 @@
 .ico-unlock::before { content: var(--cui-ico-unlock); }
 .ico-divider::before { content: var(--cui-ico-divider); }
 .ico-folder-closed::before { content: var(--cui-ico-folder-closed); }
-.ico-pie-chart::before { content: var(--cui-ico-pie-chart); }
 .ico-sigma::before { content: var(--cui-ico-sigma); }
 
 
