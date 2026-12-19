@@ -202,6 +202,7 @@
         {
             super.postRender();
             this.#restoreTooltip();
+            this.#startAnimations();
         }
 
         #preRender()
@@ -270,8 +271,6 @@
 
             if (this.showLegend)
                 this.#createLegend();
-
-            this.#startAnimations();
         }
 
         /**
