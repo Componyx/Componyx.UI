@@ -41,6 +41,7 @@
                 AREA: 'area',
                 DOT: 'dot',
                 NEGATIVE: 'negative',
+                GAP: 'gap',
                 GRID_LINE: 'grid-line',
                 AXIS: 'axis',
                 AXIS_LABEL: 'axis-label',
@@ -341,12 +342,13 @@
 
         /**
          * Creates the bars. Every bar starts at the 0 line: a positive value goes up from it, a negative value goes down.
+         * A null value (no data) gets an invisible placeholder instead of a bar, so the other bars in the slot keep their width and position.
          * @private
          */
         #createBars(isVertical)
         {
             const barDatasets = this.datasets.filter(dataset => dataset.type === Chart.DatasetTypeOption.BAR),
-                zero = this.#getPercentage(0); // where the 0 line is: 0% when the axis starts at 0, higher with negative values
+                zeroPos = this.#getPercentage(0); // where the 0 line is: 0% when the axis starts at 0, higher with negative values
 
             this.categories.forEach((category, index) =>
             {
@@ -354,14 +356,23 @@
 
                 barDatasets.forEach(dataset =>
                 {
+                    const value = dataset.values[index],
+                        key = this.#getItemKey(dataset, index);
+
+                    if (value === null) // no data: a hidden placeholder takes the place of the bar
+                    {
+                        $lib.element({ container: slot, attrs: { class: `${this.getCssClass(this.classOption.BAR)} ${this.getCssClass(this.classOption.GAP)}` } }); // no events or tooltip, the CSS hides it
+                        this.#positions.delete(key); // when the value comes back, the bar grows from the 0 line instead of from its old size
+                        return;
+                    }
+
                     const bar = this.#createItemElement(slot, this.classOption.BAR, dataset, index),
-                        value = dataset.values[index],
                         position = this.#getPercentage(value),
-                        start = Math.min(zero, position), // the low end of the bar: the 0 line for a positive value, the value itself for a negative one
-                        size = Math.abs(position - zero); // the length of the bar: the distance between the value and the 0 line
+                        start = Math.min(zeroPos, position), // the low end of the bar: the 0 line for a positive value, the value itself for a negative one
+                        size = Math.abs(position - zeroPos); // the length of the bar: the distance between the value and the 0 line
 
                     bar.classList.toggle(this.getCssClass(this.classOption.NEGATIVE), value < 0); // the CSS flips the rounded corners and gradient
-                    this.#setBarPosition(bar, isVertical, this.#getItemKey(dataset, index), start, size, zero);
+                    this.#setBarPosition(bar, isVertical, key, start, size, zeroPos);
 
                     if (dataset.endColor)
                         bar.style.setProperty('--end-color', dataset.endColor); // the CSS draws a gradient from --color to --end-color
@@ -374,9 +385,9 @@
          * (or no size at the 0 line when it has none) and the new ones are set later in #startAnimations, so the CSS transition has a start and an end.
          * @private
          */
-        #setBarPosition(bar, isVertical, key, start, size, zero)
+        #setBarPosition(bar, isVertical, key, start, size, zeroPos)
         {
-            const previous = this.#positions.get(key) ?? { start: zero, size: 0 }; // no previous position: grow from the 0 line
+            const previous = this.#positions.get(key) ?? { start: zeroPos, size: 0 }; // no previous position: grow from the 0 line
 
             this.#positions.set(key, { start, size });
 
@@ -427,6 +438,7 @@
         /**
          * Draws the line and area datasets in an SVG laid over the plot. The SVG uses a 0-100 coordinate system that stretches with the plot,
          * so the points use the same percentages as the bars: the center of each category slot and the value as a percentage of the axis.
+         * A null value (no data) leaves a gap: the line and area are drawn per segment of values without gaps.
          * @private
          */
         #createLines()
@@ -442,29 +454,67 @@
 
             datasets.forEach(dataset =>
             {
-                const points = dataset.values.map((value, index) => ({ x: (index + 0.5) / count * 100, y: 100 - this.#getPercentage(value) })), // SVG y runs downwards: 25% from the bottom is 75 from the top
-                    line = points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' '); // M: move to the first point, L: line to the next
+                const segments = this.#getLineSegments(dataset, count);
+
+                if (segments.length === 0) // only null values: nothing to draw
+                    return;
+
+                const lines = segments.map(points => points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ')); // M: move to the first point of a segment, L: line to the next; the move to the next segment leaves the gap open
 
                 if (dataset.type === Chart.DatasetTypeOption.AREA)
                 {
-                    const area = `${line} L ${points[points.length - 1].x} ${zeroY} L ${points[0].x} ${zeroY} Z`; // down (or up) to the 0 line, back along it, close; values below 0 fill up to the 0 line
+                    const area = segments.map((points, index) => `${lines[index]} L ${points[points.length - 1].x} ${zeroY} L ${points[0].x} ${zeroY} Z`).join(' '); // every segment closes on its own: down (or up) to the 0 line, back along it, close; values below 0 fill up to the 0 line
 
                     this.#createSvgElement('path', svg, { class: this.#getItemCssClass(this.classOption.AREA, dataset), d: area, style: `--color: ${dataset.color}` });
                 }
 
-                this.#createSvgElement('path', svg, { class: this.#getItemCssClass(this.classOption.LINE, dataset), d: line, 'vector-effect': 'non-scaling-stroke', style: `--color: ${dataset.color}` }); // keeps the line width when the SVG stretches
+                this.#createSvgElement('path', svg, { class: this.#getItemCssClass(this.classOption.LINE, dataset), d: lines.join(' '), 'vector-effect': 'non-scaling-stroke', style: `--color: ${dataset.color}` }); // keeps the line width when the SVG stretches
 
                 if (dataset.showDots === false)
                     return;
 
-                points.forEach((point, index) =>
+                segments.forEach(points =>
                 {
-                    const dot = this.#createItemElement(this.#plot, this.classOption.DOT, dataset, index); // a div, an SVG circle would stretch into an ellipse
+                    points.forEach(point =>
+                    {
+                        const dot = this.#createItemElement(this.#plot, this.classOption.DOT, dataset, point.index); // a div, an SVG circle would stretch into an ellipse
 
-                    dot.style.left = `${point.x}%`;
-                    dot.style.top = `${point.y}%`;
+                        dot.style.left = `${point.x}%`;
+                        dot.style.top = `${point.y}%`;
+                    });
                 });
             });
+        }
+
+        /**
+         * Splits the values of a line or area into segments without gaps: a null value (no data) ends the current segment.
+         * [300, null, 250, 400] gives two segments: one with the point of 300 and one with the points of 250 and 400.
+         * Each point has its category index and its x and y in SVG coordinates.
+         * @private
+         */
+        #getLineSegments(dataset, count)
+        {
+            const segments = [];
+            let segment = [];
+
+            dataset.values.forEach((value, index) =>
+            {
+                if (value === null) // a gap: close the current segment, the next value starts a new one
+                {
+                    if (segment.length > 0)
+                        segments.push(segment);
+
+                    segment = [];
+                    return;
+                }
+
+                segment.push({ index, x: (index + 0.5) / count * 100, y: 100 - this.#getPercentage(value) }); // SVG y runs downwards: 25% from the bottom is 75 from the top
+            });
+
+            if (segment.length > 0)
+                segments.push(segment);
+
+            return segments;
         }
 
         /**
@@ -664,8 +714,8 @@
             this.type = Chart.DatasetTypeOption.BAR;
 
             /**
-             * Gets or sets the values, one per category.
-             * @type {Number[]}
+             * Gets or sets the values, one per category. Use null for a category without data: a bar is left out and a line or area gets a gap.
+             * @type {(Number|null)[]}
              */
             this.values = [];
 

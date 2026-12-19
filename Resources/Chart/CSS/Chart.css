@@ -49,6 +49,11 @@
         background: linear-gradient(to bottom, var(--color), var(--end-color, var(--color)));
     }
 
+    & .bar.gap /* takes the place of a bar without a value, so the other bars keep their width and position */
+    {
+        visibility: hidden;
+    }
+
     & .bar:hover,
     & .dot:hover
     {
