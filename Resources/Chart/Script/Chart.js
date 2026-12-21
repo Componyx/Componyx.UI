@@ -637,14 +637,16 @@
         #bindItem(element, dataset, index)
         {
             const args = (e) => ({ dataset, index, category: this.categories[index], value: dataset.values[index], event: e }),
-                key = this.#getItemKey(dataset, index);
+                key = this.#getItemKey(dataset, index),
+                tooltipId = `${this.id}_${key}`;
 
             this.#itemElements.set(key, { element, dataset, index });
+            this.#tooltipManager.addTooltip(tooltipId, `${this.categories[index]}<br>${dataset.name}: ${dataset.values[index]}`);
+            this.#tooltipManager.addTrigger(element, tooltipId);
 
             $lib.on(element, 'pointerenter', (e) =>
             {
                 this.#hoveredItemKey = key;
-                this.#showTooltip(element, dataset, index);
                 this.events.onItemEnter.fire(this, args(e));
             });
 
@@ -659,19 +661,6 @@
             $lib.on(element, 'click', (e) => { this.events.onItemClick.fire(this, args(e)); });
         }
 
-        #showTooltip(element, dataset, index)
-        {
-            this.#tooltipManager.removeTooltip(this.id);
-            this.#tooltipManager.addTooltip(this.id, `${this.categories[index]}<br>${dataset.name}: ${dataset.values[index]}`);
-            this.#tooltipManager.addTrigger(element, this.id);
-            this.#tooltipManager.showTooltip(element);
-        }
-
-        /**
-         * Shows the tooltip again after a re-render when the pointer was on an item, on the new element of that item and with its new value.
-         * The old element was removed without a reliable pointerleave, so the :hover check makes sure the pointer is still on the item.
-         * @private
-         */
         #restoreTooltip()
         {
             const item = this.#itemElements.get(this.#hoveredItemKey);
@@ -682,7 +671,7 @@
                 return;
             }
 
-            this.#showTooltip(item.element, item.dataset, item.index);
+            this.#tooltipManager.showTooltip(item.element);
         }
 
         /**
@@ -734,10 +723,10 @@
                 animation: { showType: 0, hideType: 0 }
             });
 
-            const component = $UI.createComponent(componyx.UI.TooltipManager, { id: id, containerElement: container });
-
+            const component = $UI.createComponent(componyx.UI.TooltipManager, { id: id, containerElement: container, showDelay: 0, arrowless: true });
             component.clone($UI.store[cloneId], this);
-            Object.assign(component, { boxId: tooltipBox.id, selectableTooltipContent: false, arrowless: true });
+            Object.assign(component, { boxId: tooltipBox.id, selectableTooltipContent: false });
+
             component.showing = true;
             component.events.onPostRender.priorityAdd(() => { this.isReady.apply(this); }, null, true);
 

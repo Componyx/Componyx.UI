@@ -43,22 +43,22 @@
         transition: height var(--chart-animation-duration) ease-out, bottom var(--chart-animation-duration) ease-out; /* only runs when the JS gives a bar a start position first, see animate */
     }
 
-    & .bar.negative /* hangs down from the 0 line: rounded corners and the gradient's end color at the bottom */
-    {
-        border-radius: 0 0 var(--cui-border-radius) var(--cui-border-radius);
-        background: linear-gradient(to bottom, var(--color), var(--end-color, var(--color)));
-    }
+        & .bar.negative /* hangs down from the 0 line: rounded corners and the gradient's end color at the bottom */
+        {
+            border-radius: 0 0 var(--cui-border-radius) var(--cui-border-radius);
+            background: linear-gradient(to bottom, var(--color), var(--end-color, var(--color)));
+        }
 
-    & .bar.gap /* takes the place of a bar without a value, so the other bars keep their width and position */
-    {
-        visibility: hidden;
-    }
+        & .bar.gap /* takes the place of a bar without a value, so the other bars keep their width and position */
+        {
+            visibility: hidden;
+        }
 
-    & .bar:hover,
-    & .dot:hover
-    {
-        filter: brightness(1.1);
-    }
+        & .bar:hover,
+        & .dot:hover
+        {
+            filter: brightness(1.1);
+        }
 
     & .grid-line
     {
@@ -92,10 +92,10 @@
         }
     }
 
-    & .lines.fade-in /* waits until the bars and dots have moved, then fades in */
-    {
-        animation: chart-fade-in 0.3s ease-out var(--chart-animation-duration) both;
-    }
+        & .lines.fade-in /* waits until the bars and dots have moved, then fades in */
+        {
+            animation: chart-fade-in 0.3s ease-out var(--chart-animation-duration) both;
+        }
 
     & .dot
     {
@@ -107,6 +107,14 @@
         transform: translate(-50%, -50%); /* centered on its point */
         background: var(--color);
         transition: top var(--chart-animation-duration) ease-out; /* only runs when the JS gives a dot a start position first, see animate */
+
+        &::before
+        {
+            content: '';
+            position: absolute;
+            inset: -8px; /* a 24 x 24 px hit area around the 8 px dot, for the tooltip and clicks */
+            border-radius: 50%;
+        }
     }
 
     & .axis
