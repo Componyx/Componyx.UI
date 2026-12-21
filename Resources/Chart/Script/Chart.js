@@ -777,7 +777,7 @@
 
             /**
              * Gets or sets the values, one per category. Use null for a category without data: a bar is left out and a line or area gets a gap.
-             * @type {(Number|null)[]}
+             * @type {Array.<(Number|null)>}
              */
             this.values = [];
 

@@ -152,7 +152,33 @@ await (async function ()
                 });
             }
 
+            if (!rules)
+                rules = me.getAttributeDataChange(); // a change inside an object or array that an attribute expression uses
+
             me.dataChange = rules || null;
+        }
+
+        getAttributeDataChange()
+        {
+            let me = this,
+                rules = null;
+
+            $lib.each(me.attributeDataKeyPaths, (path) =>
+            {
+                let livePath = me.resolveLivePath(path);
+
+                $lib.each(core.dataChanges, (r, key) =>
+                {
+                    if (core.dataKeyMatch(key, livePath)) // does changed key start with attribute's livePath + dot, as in appData.arr.1.values starts with appData.arr.
+                        rules = [];
+
+                    return (rules == null);
+                });
+
+                return (rules == null);
+            });
+
+            return rules;
         }
 
         rewriteArray(rules)
