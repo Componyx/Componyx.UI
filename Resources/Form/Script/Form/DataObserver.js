@@ -66,7 +66,8 @@ componyx.UI.form_modules.DataObserver = class DataObserver
             this.form.addEventListener(this.eventName, this.#onChange);
             this.form.fieldSets = $bindary.observe(this.form.fieldSets, `$UI.store.${this.form.id}.fieldSets`, {
                 createEvent: () => new CustomEvent(this.eventName, { detail: {}, cancelable: true }),
-                element: this.form
+                element: this.form,
+                reuseProxy: false // own proxy: an already observed fieldSets (e.g. from $bindary.viewData) would keep its proxy with its own settings, so the form's change event would never fire
             });
         }
     }
