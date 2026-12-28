@@ -3074,6 +3074,9 @@
             {
                 const button = $UI.store[cmd.id];
 
+                if (!button) // header template without {commands} has no command buttons
+                    return;
+
                 if (($lib.isEmpty(cmd.isVisible) || cmd.isVisible()))
                     button.show();
                 else
