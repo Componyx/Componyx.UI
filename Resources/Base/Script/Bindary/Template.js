@@ -1244,7 +1244,7 @@ await (async function ()
                 return ($bindary.controller) ? $bindary.controller[methodName](me) : '';
             }
             else
-                return me.getDataValue(token.split('.'), me.context); // data-key
+                return me.getDataValue(token.split(core.dksc), me.context); // data-key
         }
 
         captureTreeState()

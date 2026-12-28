@@ -59,12 +59,12 @@ componyx.UI.form_modules.DataObserver = class DataObserver
         this.destroy();
 
         if (!this.form.isBuildMode())
-            this.form.values = $bindary.observe(this.form.values, `$UI.store.${this.form.id}.values`, { element: this.form });
+            this.form.values = $bindary.observe(this.form.values, ['$UI', 'store', this.form.id, 'values'].join($bindary.dataKeySeparatorChar), { element: this.form });
 
         if (this.form.isBuildMode())
         {
             this.form.addEventListener(this.eventName, this.#onChange);
-            this.form.fieldSets = $bindary.observe(this.form.fieldSets, `$UI.store.${this.form.id}.fieldSets`, {
+            this.form.fieldSets = $bindary.observe(this.form.fieldSets, ['$UI', 'store', this.form.id, 'fieldSets'].join($bindary.dataKeySeparatorChar), {
                 createEvent: () => new CustomEvent(this.eventName, { detail: {}, cancelable: true }),
                 element: this.form,
                 reuseProxy: false // own proxy: an already observed fieldSets (e.g. from $bindary.viewData) would keep its proxy with its own settings, so the form's change event would never fire
@@ -170,7 +170,7 @@ componyx.UI.form_modules.DataObserver = class DataObserver
 
         const change = evt.detail,
             dataKey = change?.dataKey,
-            keyParts = dataKey?.split('.'),
+            keyParts = dataKey?.split($bindary.dataKeySeparatorChar),
             isTrackingHistory = this.isTrackingHistory,
             templateItem = $bindary.getTemplateItem(this.form);
 
@@ -245,7 +245,7 @@ componyx.UI.form_modules.DataObserver = class DataObserver
 
         changesToProcess.forEach(({ dataKey, data, targetProxy, value, oldValue }) =>
         {
-            const keys = dataKey.split('.'),
+            const keys = dataKey.split($bindary.dataKeySeparatorChar),
                 key = keys[keys.length - 1];
 
             if (Array.isArray(targetProxy))
@@ -329,7 +329,7 @@ componyx.UI.form_modules.DataObserver = class DataObserver
 
         if (this.#isReplaying) // undo/redo, re-render config panel when selected field/fieldset is unchanged because setting value(s) could have changed
         {
-            if (selectedFieldId &&  this.form.selectedFieldId === selectedFieldId)
+            if (selectedFieldId && this.form.selectedFieldId === selectedFieldId)
             {
                 this.form.deselectField(selectedFieldId);
                 this.form.deselectFieldSet(selectedFieldSetId);
@@ -671,7 +671,7 @@ componyx.UI.form_modules.DataObserver = class DataObserver
         if (this.form.displayMode !== this.form.constructor.DisplayModeOption.BUILD)
             return this.#changeLevelOption.MAJOR;
 
-        const keyParts = change.dataKey.split('.'),
+        const keyParts = change.dataKey.split($bindary.dataKeySeparatorChar),
             length = keyParts.length,
             key = keyParts.pop(),
             props = this.#minorProps[type],
@@ -718,6 +718,3 @@ componyx.UI.form_modules.DataObserver = class DataObserver
 }
 
 export default componyx.UI.form_modules.DataObserver;
-
-
-

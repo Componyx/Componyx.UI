@@ -99,8 +99,9 @@ await (async function ()
 
             let viewTree = settings.viewTree,
                 event = (typeof settings.createEvent === 'function') ? settings.createEvent() : settings.event,
-                containerKey = dataKey.split('.').slice(0, -1).join('.'),
-                targetProxy = proxyManager.proxyMap.get(target)?.get(containerKey);
+                containerKey = dataKey.split(core.dksc).slice(0, -1).join(core.dksc),
+                storageKey = (settings.reuseProxy === false) ? ('!' + containerKey) : containerKey, // same key as createProxy uses to store the proxy
+                targetProxy = proxyManager.proxyMap.get(target)?.get(storageKey);
 
             if (viewTree)
             {
@@ -142,9 +143,9 @@ await (async function ()
 
             if (data && $lib.isArray(target)) // for an array the data will hold the info about the key/index
             {
-                let k = dataKey.split('.');
+                let k = dataKey.split(core.dksc);
                 k.pop();
-                dataKey = k.join('.');
+                dataKey = k.join(core.dksc);
             }
 
             core.observed = true;
@@ -174,7 +175,7 @@ await (async function ()
             if (isArray && window.isNaN(name))
                 return;
 
-            return $lib.format('{0}{1}{2}', dataKey || '', dataKey ? '.' : '', name || '');
+            return $lib.format('{0}{1}{2}', dataKey || '', dataKey ? core.dksc : '', name || '');
         },
 
         /**
@@ -307,7 +308,7 @@ await (async function ()
                                 // e.g. childPath='form.fieldSets.0', parentPath='form.fieldSets.0.fields.0', 'form.fieldSets.0.fields.0'.startsWith('form.fieldSets.0.') → true → circular
                                 const isCircular = Array.from(childPaths).some(childPath =>
                                     Array.from(parentPaths).some(parentPath =>
-                                        parentPath.startsWith(childPath + '.')
+                                        parentPath.startsWith(childPath + core.dksc)
                                     )
                                 );
 

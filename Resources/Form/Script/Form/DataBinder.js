@@ -249,7 +249,7 @@ componyx.UI.form_modules.DataBinder = class DataBinder
                 repeatGroupIndex = groupFieldSets.findIndex((f) => f.id === repeatSet.id),
                 index = repeatGroupIndex >= 0 ? repeatGroupIndex : 0;
 
-            return `${groupName}[${index}].${key}`;
+            return `${groupName}[${index}]${$bindary.dataKeySeparatorChar}${key}`;
         }
 
         return key;
@@ -289,12 +289,12 @@ componyx.UI.form_modules.DataBinder = class DataBinder
 
         if (this.form.isBuildMode())
         {
-            el.setAttribute(attrContext, `$UI.store.${this.form.id}`);
+            el.setAttribute(attrContext, ['$UI', 'store', this.form.id].join($bindary.dataKeySeparatorChar));
             el.setAttribute(attrLive, this.form.settingUpdateDelay); // set live bind delay for setting inputs
             el.setAttribute(attrKeep, `true`); // keep attributes so redetecting template-items will always work
         }
         else if (this.form.isPreviewMode() || !this.form.bindToCustomModel)
-            el.setAttribute(attrContext, `$UI.store.${this.form.id}`); // use internal model for field values
+            el.setAttribute(attrContext, ['$UI', 'store', this.form.id].join($bindary.dataKeySeparatorChar)); // use internal model for field values
     }
 
     bindSettingProperties(item, container)
@@ -332,7 +332,7 @@ componyx.UI.form_modules.DataBinder = class DataBinder
 
         if (name)
         {
-            this.#setBindingAttr(element, `${bindingKey}.${name}`);
+            this.#setBindingAttr(element, `${bindingKey}${$bindary.dataKeySeparatorChar}${name}`);
 
             if (element.isContentEditable)
                 element.setAttribute(`${$bindary.attributePrefix}live`, 'false'); // disable live bind for content field
@@ -553,7 +553,7 @@ componyx.UI.form_modules.DataBinder = class DataBinder
 
     #traversePath = (obj, path, createMissing = false) =>
     {
-        const keys = path.split('.');
+        const keys = path.split($bindary.dataKeySeparatorChar);
         let current = obj;
 
         for (let index = 0; index < keys.length - 1; index++)
@@ -599,7 +599,7 @@ componyx.UI.form_modules.DataBinder = class DataBinder
         const rootIndex = this.form.fieldSets.findIndex(fs => fs.id === item.id);
         path.unshift(`fieldSets[${rootIndex}]`);
 
-        return path.join('.');
+        return path.join($bindary.dataKeySeparatorChar);
     }
 
     #setBindingAttr(el, bindingKey, isView, field)
