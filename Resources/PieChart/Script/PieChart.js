@@ -770,7 +770,7 @@
             */
             this.valueSuffix = '';
 
-            _clone(this, properties);
+            Object.assign(this, properties);
         }
     }
 
