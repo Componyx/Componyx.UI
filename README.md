@@ -4,41 +4,14 @@
 
 📖 **[Full documentation, examples and API reference: componyx.com](https://componyx.com)**
 
-> **First public release.** This is the first public release of Componyx.UI, so you
-> may run into issues. If you do, please
-> [open an issue](https://github.com/Componyx/Componyx.UI/issues) so it can be fixed.
+> Found a bug? Please [open an issue](https://github.com/Componyx/Componyx.UI/issues).
 
 Componyx.UI is a modular framework for building web interfaces with plain JavaScript, HTML and CSS. There's no build step and no compiler, everything runs directly in the browser.
 
 ## What's included
 
-* **[Components](https://componyx.com/components/introduction)** — 25+ ready-to-use UI components: buttons, forms, menus, grids, dialogs and more, built in plain JavaScript with zero external runtime dependencies.
-* **[Bindary](https://componyx.com/bindary/introduction)** — a reactive data-binding layer that keeps your UI in sync with your data, without adopting a new templating language. Use it alongside the components, or on its own.
-
----
-
-## Why Componyx.UI?
-
-## Componyx
-
-Componyx delivers two products that work together, but stand on their own:
-
-* **Componyx.UI** — reusable UI components you can drop into any HTML/JavaScript page.
-* **Bindary** — a reactive data-binding layer that keeps your UI in sync with your data.
-
-Use them together, or use either one independently.
-
-### Componyx.UI
-
-25+ ready-to-use components including buttons, forms, menus, grids, dialogs and more.
-
-Built in plain JavaScript with zero external runtime dependencies.
-
-### Bindary
-
-A reactive data-binding layer for plain HTML.
-
-Bind values, repeat data, load routes, and keep your UI in sync without adopting a new templating language.
+* **[Components](https://componyx.com/components/introduction)**: 25+ ready-to-use UI components such as buttons, forms, menus, grids and dialogs, built in plain JavaScript with zero external runtime dependencies.
+* **[Bindary](https://componyx.com/bindary/introduction)**: a reactive data-binding layer that keeps your UI in sync with your data, without adopting a new templating language. Use it alongside the components, or on its own.
 
 ---
 
@@ -97,6 +70,7 @@ For installation instructions, examples, component documentation and API referen
 ## TypeScript definitions (optional)
 
 Componyx.UI ships TypeScript definition files for editor IntelliSense and type checking in plain JavaScript projects. They are for tooling only; the components themselves are 100% JavaScript and nothing changes at runtime.
+
 When using the NuGet package, the definitions are copied to TypeDefinitions/Componyx.UI on build; add that folder to the include of your tsconfig.json or jsconfig.json.
 
 Setup for NPM and NuGet projects is described at [componyx.com](https://componyx.com).
@@ -175,7 +149,7 @@ Componyx.UI is free to use in production, for personal and commercial projects a
 
 What you may not do is resell, rebrand, or distribute Componyx.UI as your own product, library, or framework. A product whose main purpose is letting others build general-purpose forms, such as an online form builder or survey tool, is licensed separately.
 
-See ['LICENSE'](LICENSE) for the full terms. Not sure whether your use is covered? [Contact us](https://componyx.com/contact/license).
+See [`LICENSE`](LICENSE) for the full terms. Not sure whether your use is covered? [Contact us](https://componyx.com/contact/license).
 
 ---
 
