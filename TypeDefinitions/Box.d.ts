@@ -176,7 +176,7 @@ declare namespace componyx
             */
             hideOnOutsideClick: boolean;
             /**
-             * <p>Gets or sets a value indicating whether the box is hidden when the escape-key is pressed while the box is modal, or the focus is inside the box or its expander.</p>
+             * <p>Gets or sets a value indicating whether the box is hidden when the escape-key is pressed while the box is modal, the focus is inside the box or its expander, or the pointer is over its expander.</p>
             */
             hideOnEscapeKey: boolean;
             /**
@@ -211,6 +211,10 @@ declare namespace componyx
              * <p>Gets the element which contains the box content.</p>
             */
             readonly contentElement: HTMLElement;
+            /**
+             * <p>Gets the ids of the open boxes with hideOnEscapeKey, the last one is the top-most box. Used to let only the top-most box react to the escape-key.</p>
+            */
+            static readonly OpenBoxes: string[];
         }
         namespace Box
         {
@@ -241,6 +245,7 @@ declare namespace componyx
              * @property onAutoFit - <p>Event which fires when the window is too small and the box performs an auto fit.</p>
              * @property onShowComplete - <p>Event which fires when the show animation has completed, or immediately if animation type is 'none'.</p>
              * @property onHideComplete - <p>Event which fires when the hide animation has completed, or immediately if animation type is 'none'.</p>
+             * @property onEscapeKey - <p>Event which fires when the escape-key hides the box (hideOnEscapeKey). Set cancel to true to keep the box visible.</p>
              * @property onHide - <p>Inherited event which fires when the box is hidden. The Box passes HideEventArgs: set cancel to true to keep the box visible.</p>
              */
             class BoxEvents extends componyx.UI.base.Events<componyx.UI.Box, componyx.UI.Box.HideEventArgs>
@@ -266,6 +271,10 @@ declare namespace componyx
                  * <p>Event which fires when the hide animation has completed, or immediately if animation type is 'none'.</p>
                 */
                 onHideComplete: componyx.UI.base.Event<componyx.UI.Box, undefined>;
+                /**
+                 * <p>Event which fires when the escape-key hides the box (hideOnEscapeKey). Set cancel to true to keep the box visible.</p>
+                */
+                onEscapeKey: componyx.UI.base.Event<componyx.UI.Box, componyx.UI.Box.HideEventArgs>;
             }
             /**
              * <p>Box hide event arguments.</p>

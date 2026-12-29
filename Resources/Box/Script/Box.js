@@ -1560,7 +1560,7 @@
 
         function setExpanderOffset(divBox, vertical)
         {
-            if (!_instance.expander) return;
+            if (!_instance.expander || _instance.autoPosition != _autoPositionOption.EXPAND) return; // with POINTER positioning the box is not anchored to the expander but we might have the expander for the hide on escape key
 
             const boxRect = divBox.getBoundingClientRect(),
                 expRect = _instance.expander.getBoundingClientRect(),
@@ -1677,8 +1677,8 @@
             if (e.key !== 'Escape' || e.defaultPrevented || openBoxes[openBoxes.length - 1] !== _instance.id)
                 return;
 
-            // a modal box always reacts, a non-modal box only when the focus is inside it or in the element it opens from (e.g. a combo box or date picker)
-            if (!_instance.modal && !_instance.element.contains(active) && !(expander && expander.contains(active)))
+            // a modal box always reacts, a non-modal box only when the focus is inside it or in its expander, or the pointer is over its expander
+            if (!_instance.modal && !_instance.element.contains(active) && !(expander && (expander.contains(active) || expander.matches(':hover'))))
                 return;
 
             e.preventDefault();

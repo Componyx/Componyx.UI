@@ -571,9 +571,10 @@
 
         function showTooltip(triggerId)
         {
-            var tooltipId = _instance.triggers.get(triggerId)?.tooltipId,
+            let tooltipId = _instance.triggers.get(triggerId)?.tooltipId,
                 box = (tooltipId) ? getBox(tooltipId) : null,
-                boxAutoPos = box.autoPosition, trigger;
+                boxAutoPos = box.autoPosition, trigger,
+                isFocusEvent = $lib.event?.type === 'focus';
 
             if (!box || !_instance.hasTemplate(tooltipId))
                 return;
@@ -595,11 +596,11 @@
             box.hide(true);
             box.__currentTriggerId = triggerId;
 
-            if (boxAutoPos == componyx.UI.Box.AutoPositionOption.POINTER && $lib.event && $lib.event.type === 'focus')
+            if (boxAutoPos == componyx.UI.Box.AutoPositionOption.POINTER && isFocusEvent)
                 box.autoPosition = componyx.UI.Box.AutoPositionOption.EXPAND; // focus event does not work on mouse cursor since clientX and clientY are undefined
 
-            if (box.autoPosition == componyx.UI.Box.AutoPositionOption.EXPAND)
-                box.expander = triggerId;
+            box.hideOnEscapeKey = (getPointerEvent(triggerId) == _pointerEventOption.ENTER || isFocusEvent); // only hover and focus tooltips hide on the escape-key. Other tooltips stay open and would block the escape-key for other open boxes
+            box.expander = triggerId; // also for POINTER positioning: the box uses it for the escape-key
 
             updateBox(tooltipId, triggerId);
             box.autoPosition = boxAutoPos; // restore original setting
