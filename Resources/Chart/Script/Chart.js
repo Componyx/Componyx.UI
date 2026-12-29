@@ -188,6 +188,7 @@
             this.#plot = null;
             this.#tooltipManager = null;
             this.#linesElement = null;
+            this.#linesChanged = false;
             this.#itemElements = new Map();
 
             if (removeElement) // a real destroy; a re-render calls destroy(true, false) and must keep the positions and hovered item
