@@ -693,6 +693,7 @@
 
             if (pointerType === "mouse" || pointerType === "pen")
             {
+                _pointerCoordinates = { clientX: $lib.clientX(e), clientY: $lib.clientY(e) }; // used by position() to adjust the box position
                 position();
             }
         }
