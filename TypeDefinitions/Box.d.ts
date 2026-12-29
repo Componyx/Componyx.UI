@@ -176,6 +176,10 @@ declare namespace componyx
             */
             hideOnOutsideClick: boolean;
             /**
+             * <p>Gets or sets a value indicating whether the box is hidden when the escape-key is pressed while the box is modal, or the focus is inside the box or its expander.</p>
+            */
+            hideOnEscapeKey: boolean;
+            /**
              * <p>Gets or sets a value indicating whether the box position tracks the pointer when AutoPosition is set to POINTER.</p>
             */
             trackPointer: boolean;

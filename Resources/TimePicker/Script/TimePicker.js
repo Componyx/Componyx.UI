@@ -760,7 +760,10 @@
 				_clockDialog.hideOnOutsideClick = true;
 			}
 			else
+			{
+				_clockDialog.hideOnEscapeKey = false; // the static clock is part of the page: the escape-key must not hide it
 				_clockDialog.showing = true;
+			}
 
 			createHeader();
 			createContent();

@@ -501,7 +501,7 @@
             _box.clone($UI.store[_instance.boxId], _instance);
             _box.cssClass = _box.cssClass || _instance.cssClassPopupBox || _classOption.BOX;
             _box.showing = false;
-            _box.hideOnOutsideClick = _box.autoResizeFit = _box.autoInvertFit = true;
+            _box.hideOnOutsideClick = _box.hideOnEscapeKey = _box.autoResizeFit = _box.autoInvertFit = true;
             _box.autoPosition = componyx.UI.Box.AutoPositionOption.EXPAND;
             _box.events.onPostRender.priorityAdd(function () { _instance.isReady.apply(_instance); }, null);
 

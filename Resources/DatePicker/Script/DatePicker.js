@@ -1131,6 +1131,7 @@
             else
             {
                 _calendarDialog.autoPosition = componyx.UI.Box.AutoPositionOption.NONE;
+                _calendarDialog.hideOnEscapeKey = false; // the static calendar is part of the page: the escape-key must not hide it
                 _calendarDialog.showing = true;
             }
 
@@ -1139,6 +1140,7 @@
                 createHeader();
                 createContent();
                 createFooter();
+                _instance.renderChildren(); // render the header and footer components. Otherwise they are added but not rendered and this component never reaches the ready state.
             }
 
             function createHeader()

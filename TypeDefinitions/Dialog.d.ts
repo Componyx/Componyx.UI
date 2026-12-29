@@ -101,6 +101,10 @@ declare namespace componyx
             */
             confirmOnEnterKey: boolean;
             /**
+            * <p>Gets or sets a value indicating whether the escape-key cancels the dialog, like the cancel button: fires onCancel and closes the dialog when autoClose is set.</p>
+           */
+            hideOnEscapeKey: boolean;
+            /**
              * <p>Gets or sets the button settings.</p>
             */
             buttons: {

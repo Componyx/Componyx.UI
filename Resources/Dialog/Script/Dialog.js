@@ -62,6 +62,12 @@
         this.confirmOnEnterKey = true;
 
         /**
+         * Gets or sets a value indicating whether the escape-key cancels the dialog, like the cancel button: fires onCancel and closes the dialog when autoClose is set.
+         * @type {Boolean}
+         */
+        this.hideOnEscapeKey = true;
+
+        /**
          * Gets or sets the button settings.
          * @type {Object}
          */
@@ -470,6 +476,7 @@
             box.dragSettings.dragHandle = divHeader.id;
             box.events.onPostRender.priorityAdd(() => { _instance.isReady.apply(_instance); }, null);
             box.events.onHide.priorityAdd(hide, null);
+            box.events.onEscapeKey.priorityAdd(escapeKey, null);
             box.events.onShowComplete.priorityAdd(function (args) { showComplete(); }, null);
             box.events.onHideComplete.priorityAdd(function (args) { hideComplete(); }, null);
         }
@@ -554,6 +561,12 @@
 
             if (_instance.autoClose)
                 close();
+        }
+
+        function escapeKey(box, args)
+        {
+            args.cancel = true; // the dialog closes through its cancel action (onCancel, autoClose), not by the box itself
+            cancel();
         }
     }
 

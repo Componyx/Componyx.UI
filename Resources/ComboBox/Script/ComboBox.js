@@ -1226,6 +1226,7 @@
 
             _listBox = box;
             box.clone($UI.store[_instance.listBoxId], _instance);
+            box.hideOnEscapeKey = true; // the escape-key closes the list
             ul.className = _instance.cssClassList || _classOption.LIST;
 
             if (_instance.hasTemplate('Header') || _instance.hasTemplate('Footer') || _instance.enableDataPager)
@@ -1460,7 +1461,7 @@
                 return;
             }
 
-            isChar = key.match(/\s|\w|[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/) != null || updateKeys.indexOf(key) > -1;
+            isChar = (key.length == 1 && key.match(/\s|\w|[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/) != null) || updateKeys.indexOf(key) > -1; // key.length 1: named keys like Escape or Shift are no characters
 
             if (isChar && updateKeys.indexOf(' ' + key + ' ') == -1)
                 char = key;

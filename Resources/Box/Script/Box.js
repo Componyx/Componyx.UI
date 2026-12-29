@@ -208,6 +208,12 @@
         this.hideOnOutsideClick = false;
 
         /**
+        * Gets or sets a value indicating whether the box is hidden when the escape-key is pressed while the box is modal, or the focus is inside the box or its expander.
+        * @type {Boolean}
+        */
+        this.hideOnEscapeKey = false;
+
+        /**
          * Gets or sets a value indicating whether the box position tracks the pointer when AutoPosition is set to Pointer.
          * @type {Boolean}
          */
@@ -298,6 +304,7 @@
          * @property {componyx.UI.base.Event} onAutoFit          - Event which fires when the window is too small and the box performs an auto fit. @see {@link componyx.UI.Box.AutoFitEventArgs}
          * @property {componyx.UI.base.Event} onShowComplete     - Event which fires when the show animation has completed, or immediately if animation type is 'none'.
          * @property {componyx.UI.base.Event} onHideComplete     - Event which fires when the hide animation has completed, or immediately if animation type is 'none'.
+         * @property {componyx.UI.base.Event} onEscapeKey        - Event which fires when the escape-key hides the box (hideOnEscapeKey). Set cancel to true to keep the box visible.
          * @property {componyx.UI.base.Event} onHide             - Event which fires when the box is hidden (overrides the base event arguments). Set cancel to true to keep the box visible. @see {@link componyx.UI.Box.HideEventArgs}
          * @see {@link componyx.UI.base.Events}
          */
@@ -309,6 +316,7 @@
             this.onAutoFit = $base.static.createEvent('onAutoFit');
             this.onShowComplete = $base.static.createEvent('onShowComplete');
             this.onHideComplete = $base.static.createEvent('onHideComplete');
+            this.onEscapeKey = $base.static.createEvent('onEscapeKey');
         };
 
         /**
@@ -511,6 +519,7 @@
             activate();
             setExpanded(_instance.expander);
             bindOutsideClickHandler();
+            bindEscapeKeyHandler();
 
             _instance.showing = true;
 
@@ -593,6 +602,7 @@
             }
 
             removeOutsideClickHandler();
+            removeEscapeKeyHandler();
             stopPointerTracking();
             el.style.display = '';
             _modal.style.display = 'none';
@@ -693,7 +703,7 @@
 
             if (pointerType === "mouse" || pointerType === "pen")
             {
-                _pointerCoordinates = { clientX: $lib.clientX(e), clientY: $lib.clientY(e) }; // used by position() to adjust the box position
+                _pointerCoordinates = { clientX: $lib.clientX(e), clientY: $lib.clientY(e) }; // the current pointer position, used by position() for POINTER positioning
                 position();
             }
         }
@@ -914,6 +924,7 @@
             _modal.className = _instance.cssClassModal || _classOption.MODAL;
             $lib.updateStyle(_modal.style, _modalStyle);
             divBox.appendChild(_modal);
+            $lib.on(_modal, 'pointerdown', keepFocus);
 
             content.className = _instance.cssClassContent || _classOption.CONTENT;
             divBox.appendChild(content);
@@ -950,6 +961,11 @@
             }
 
             _instance.postRender();
+        }
+
+        function keepFocus(e)
+        {
+            e.preventDefault(); // a click on the overlay of a modal box doesn't take the focus away from the box
         }
 
         function activate()
@@ -1629,6 +1645,49 @@
             $lib.off(document, 'pointerup', checkHide);
         }
 
+        function bindEscapeKeyHandler()
+        {
+            if (!_instance.hideOnEscapeKey)
+                return;
+
+            removeEscapeKeyHandler(); // a box that is shown again becomes the top-most one
+            componyx.UI.Box.OpenBoxes.push(_instance.id);
+            $lib.on(document, 'keydown', escapeKeyDown);
+        }
+
+        function removeEscapeKeyHandler()
+        {
+            var openBoxes = componyx.UI.Box.OpenBoxes,
+                index = openBoxes.indexOf(_instance.id);
+
+            if (index > -1)
+                openBoxes.splice(index, 1);
+
+            $lib.off(document, 'keydown', escapeKeyDown);
+        }
+
+        function escapeKeyDown(e)
+        {
+            var openBoxes = componyx.UI.Box.OpenBoxes,
+                active = document.activeElement,
+                expander = (typeof _instance.expander === 'string') ? document.getElementById(_instance.expander) : _instance.expander,
+                args = { event: e, cancel: false };
+
+            // only the top-most open box reacts, and only once per escape-key (every open box with hideOnEscapeKey has this handler)
+            if (e.key !== 'Escape' || e.defaultPrevented || openBoxes[openBoxes.length - 1] !== _instance.id)
+                return;
+
+            // a modal box always reacts, a non-modal box only when the focus is inside it or in the element it opens from (e.g. a combo box or date picker)
+            if (!_instance.modal && !_instance.element.contains(active) && !(expander && expander.contains(active)))
+                return;
+
+            e.preventDefault();
+            _instance.events.onEscapeKey.fire(_instance, args);
+
+            if (!args.cancel)
+                hide();
+        }
+
         function positionDelayed()
         {
             clearTimeout(_timerId);
@@ -1650,6 +1709,7 @@
 
             clearTimers();
             removeOutsideClickHandler();
+            removeEscapeKeyHandler();
             unobserveExpander();
 
             if (_draggable)
@@ -1667,6 +1727,12 @@
     */
     componyx.UI.Box.prototype = Object.create($base.methods);
     componyx.UI.Box.prototype.constructor = componyx.UI.Box;
+
+    /**
+    * The ids of the open boxes with hideOnEscapeKey, the last one is the top-most box. Used to let only the top-most box react to the escape-key.
+    * @type {String[]}
+    */
+    componyx.UI.Box.OpenBoxes = [];
 
     /**
     * AutoPositionOption
