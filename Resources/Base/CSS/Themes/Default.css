@@ -102,6 +102,8 @@
     --cui-app-skin-menu-lucent-hover-text-color: var(--cui-color-on-surface-overlay);
     --cui-app-skin-menu-lucent-selected-text-color: var(--cui-color-on-surface-overlay);
     --cui-app-skin-menu-lucent-selected-child-text-color: var(--cui-color-on-surface-overlay);
+    --cui-app-skin-header-lucent-hover-text-color: var(--cui-app-skin-header-text-color);
+    --cui-app-skin-header-lucent-selected-text-color: var(--cui-app-skin-header-text-color);
     --cui-app-skin-menu-opacity: 0.9;
     --cui-app-skin-login-text-color: inherit;
     --cui-app-skin-login-message: var(--cui-color-accent);

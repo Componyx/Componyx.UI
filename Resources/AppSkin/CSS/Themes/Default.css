@@ -10,6 +10,21 @@ html.theme.theme-default
     {
         color: var(--cui-app-skin-header-text-color);
         background: var(--cui-app-skin-header-bg-color);
+        /* header menu lucent text-colors (not the menu in the topbar): the text keeps the header color, the line indicates the hover and selected state */
+        > div.app-content > .menu > .item-group.root > nav > .button.theme.theme-default[class*=" line-"]:not(.disabled).lucent
+        {
+            &:hover,
+            > div:hover
+            {
+                color: var(--cui-app-skin-header-lucent-hover-text-color);
+            }
+
+            &.selected,
+            > div.selected
+            {
+                color: var(--cui-app-skin-header-lucent-selected-text-color);
+            }
+        }
     }
 
     .button.theme span[class*="ico-menu"]
@@ -74,7 +89,17 @@ html.theme.theme-default
                 color: var(--cui-app-skin-menu-lucent-selected-child-text-color);
             }
         }
-
+        /* side-menu basic buttons without a line: hover and selected show the light basic bg, so the text switches from the menu text color to the surface text color */
+        &.side-menu .box.side-menu .button.theme.theme-default.basic:not([class*=" line-"]):not(.disabled)
+        {
+            &:not(.split):hover,
+            &.split > div:hover,
+            &:not(.split).selected,
+            &.split > div.selected
+            {
+                color: var(--cui-color-on-surface);
+            }
+        }
 
     > header .menu .item-group:not(.root),
     > .menu.theme.portal .item-group:not(.root)
